@@ -1,0 +1,207 @@
+---
+// Carrossel do topo: 4 cenas de categorias da RoboCore, alternando sozinhas.
+// Medidas seguem os regulamentos (ver AGENTS.md, decisão 11).
+
+// ---------- Micromouse: labirinto perfeito 6x6 gerado no build ----------
+const N = 6, C = 50, O = 50; // células, tamanho, margem
+type P = [number, number];
+const caminho: P[] = [[0,5],[0,4],[0,3],[0,2],[0,1],[0,0],[1,0],[2,0],[3,0],[4,0],[4,1],[3,1],[2,1],[2,2]];
+const meta: P[] = [[2,2],[3,2],[2,3],[3,3]];
+const k = (x: number, y: number) => `${x},${y}`;
+const abertas = new Set<string>();
+const abrir = (a: P, b: P) => { abertas.add(`${k(...a)}|${k(...b)}`); abertas.add(`${k(...b)}|${k(...a)}`); };
+for (let i = 1; i < caminho.length; i++) abrir(caminho[i - 1], caminho[i]);
+abrir([2,2],[3,2]); abrir([2,2],[2,3]); abrir([3,2],[3,3]); abrir([2,3],[3,3]);
+const ligadas = new Set<string>([...caminho, ...meta].map((p) => k(...p)));
+const viz = (x: number, y: number): P[] => ([[x+1,y],[x,y+1],[x-1,y],[x,y-1]] as P[]).filter(([a,b]) => a>=0 && b>=0 && a<N && b<N);
+for (let mudou = true; mudou;) {
+  mudou = false;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (ligadas.has(k(x,y))) continue;
+    const vs = viz(x, y);
+    const rot = (x * 7 + y * 3) % vs.length; // varia a direção para parecer labirinto
+    const v = [...vs.slice(rot), ...vs.slice(0, rot)].find((p) => ligadas.has(k(...p)));
+    if (v) { abrir([x,y], v); ligadas.add(k(x,y)); mudou = true; }
+  }
+}
+const paredes: string[] = [];
+for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+  const x0 = O + x * C, y0 = O + y * C;
+  if (x < N - 1 && !abertas.has(`${k(x,y)}|${k(x+1,y)}`)) paredes.push(`M${x0 + C} ${y0}V${y0 + C}`);
+  if (y < N - 1 && !abertas.has(`${k(x,y)}|${k(x,y+1)}`)) paredes.push(`M${x0} ${y0 + C}H${x0 + C}`);
+}
+const rotaRato = 'M' + caminho.map(([x, y]) => `${O + x * C + C / 2} ${O + y * C + C / 2}`).join(' L') + ` L${O + 3 * C} ${O + 3 * C}`;
+
+// ---------- Seguidor de linha: circuito com S ----------
+const pista = 'M100 330 H280 A60 60 0 0 0 280 210 H200 A45 45 0 0 1 200 120 H280 A40 40 0 0 0 280 40 H100 A60 60 0 0 0 40 100 V270 A60 60 0 0 0 100 330 Z';
+
+// ---------- Trekking: 4 marcos, pausa em cada um ----------
+const marcos: P[] = [[70,320],[300,300],[320,90],[90,80]];
+const rotaTrek = 'M' + marcos.map(([x, y]) => `${x} ${y}`).join(' L');
+const segs = marcos.slice(1).map(([x, y], i) => Math.hypot(x - marcos[i][0], y - marcos[i][1]));
+const total = segs.reduce((a, b) => a + b, 0);
+const f1 = +(segs[0] / total).toFixed(4), f2 = +((segs[0] + segs[1]) / total).toFixed(4);
+
+const cenas = [
+  { id: 'sumo', legenda: 'mega sumô · dohyō de 154 cm, em escala' },
+  { id: 'linha', legenda: 'seguidor de linha · linha branca de 19 mm' },
+  { id: 'trek', legenda: 'trekking · 4 marcos, em ordem' },
+  { id: 'rato', legenda: 'micromouse · até o centro do labirinto' },
+];
+---
+<figure class="hero-fig" data-carrossel>
+  <div class="palco">
+    <!-- 1. Mega Sumô: escala 2,2 px por cm (dohyō 154 cm, tawara 5 cm, robôs 20 x 20 cm) -->
+    <svg class="cena on" data-cena="sumo" viewBox="0 0 400 400" role="img" aria-label="Dohyō do Mega Sumô visto de cima, em escala: um robô verde empurra um robô vermelho para fora da tawara branca.">
+      <defs>
+        <radialGradient id="chao" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1b1b1b" /><stop offset="1" stop-color="#000" /></radialGradient>
+      </defs>
+      <circle cx="200" cy="200" r="190" fill="none" stroke="#1a5933" stroke-width="2" stroke-dasharray="4 8" />
+      <circle cx="200" cy="200" r="169.4" fill="url(#chao)" />
+      <circle cx="200" cy="200" r="163.9" fill="none" stroke="#fff" stroke-width="11" />
+      <rect x="175.8" y="178" width="4.4" height="44" fill="#8a5a2b" />
+      <rect x="219.8" y="178" width="4.4" height="44" fill="#8a5a2b" />
+      <g class="bot verde">
+        <rect x="-22" y="-22" width="44" height="44" rx="3" fill="#009541" />
+        <rect x="16" y="-22" width="6" height="44" fill="#8ec49f" />
+        <rect x="-16" y="-22" width="18" height="5" fill="#062406" /><rect x="-16" y="17" width="18" height="5" fill="#062406" />
+        <circle cx="8" cy="-9" r="3" fill="#062406" /><circle cx="8" cy="9" r="3" fill="#062406" />
+      </g>
+      <g class="bot vermelho">
+        <rect x="-22" y="-22" width="44" height="44" rx="3" fill="#d20733" />
+        <rect x="-22" y="-22" width="6" height="44" fill="#ff8aa0" />
+        <rect x="-2" y="-22" width="18" height="5" fill="#2a0008" /><rect x="-2" y="17" width="18" height="5" fill="#2a0008" />
+        <circle cx="-8" cy="-9" r="3" fill="#2a0008" /><circle cx="-8" cy="9" r="3" fill="#2a0008" />
+      </g>
+    </svg>
+
+    <!-- 2. Seguidor de linha: pista preta, linha branca, marcações de partida/chegada (direita) e de curva (esquerda) -->
+    <svg class="cena" data-cena="linha" viewBox="0 0 400 400" role="img" aria-label="Pista preta de seguidor de linha com uma linha branca em S; um robô verde percorre o circuito.">
+      <rect x="6" y="6" width="388" height="388" rx="10" fill="#0b0b0b" stroke="#1a5933" stroke-width="2" />
+      <path d={pista} fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" />
+      <rect x="148" y="338" width="6" height="12" fill="#fff" /><rect x="236" y="338" width="6" height="12" fill="#fff" />
+      <rect x="277" y="310" width="6" height="12" fill="#fff" /><rect x="197" y="190" width="6" height="12" fill="#fff" />
+      <rect x="277" y="100" width="6" height="12" fill="#fff" /><rect x="97" y="20" width="6" height="12" fill="#fff" />
+      <text x="239" y="368" class="rot" text-anchor="middle">partida</text>
+      <text x="151" y="368" class="rot" text-anchor="middle">chegada</text>
+      <g>
+        <rect x="-16" y="-13" width="32" height="26" rx="4" fill="#009541" />
+        <rect x="12" y="-13" width="5" height="26" fill="#8ec49f" />
+        <circle cx="15" cy="-7" r="2" fill="#d20733" /><circle cx="15" cy="0" r="2" fill="#d20733" /><circle cx="15" cy="7" r="2" fill="#d20733" />
+        <animateMotion dur="9s" repeatCount="indefinite" rotate="auto" path={pista} />
+      </g>
+    </svg>
+
+    <!-- 3. Trekking: marcos amarelos de 1 x 1 m, cones, luz acende em cada marco -->
+    <svg class="cena" data-cena="trek" viewBox="0 0 400 400" role="img" aria-label="Campo de trekking com quatro marcos amarelos numerados; um robô vai do marco 1 ao 4 desviando de cones e acende uma luz em cada marco.">
+      <rect x="6" y="6" width="388" height="388" rx="10" fill="#352e29" stroke="#1a5933" stroke-width="2" />
+      <path d={rotaTrek} fill="none" stroke="#75716b" stroke-width="2" stroke-dasharray="3 7" />
+      {marcos.map(([x, y], i) => (
+        <g>
+          <rect x={x - 28} y={y - 28} width="56" height="56" fill="#e8c21a" stroke="#8a6a1f" stroke-width="2" />
+          <text x={x} y={y + 7} class="num" text-anchor="middle">{i + 1}</text>
+        </g>
+      ))}
+      {[[190, 200], [235, 175], [160, 140], [250, 250]].map(([x, y]) => (
+        <g transform={`translate(${x} ${y})`}><polygon points="0,-16 11,12 -11,12" fill="#ff7a1a" /><rect x="-6" y="-2" width="12" height="4" fill="#fff" /></g>
+      ))}
+      <g>
+        <rect x="-15" y="-12" width="30" height="24" rx="4" fill="#009541" />
+        <circle cx="0" cy="0" r="6" fill="#333">
+          <animate attributeName="fill" dur="10s" repeatCount="indefinite" calcMode="discrete"
+            keyTimes="0;0.06;0.27;0.35;0.58;0.66;0.9" values="#ffd23f;#333;#ffd23f;#333;#ffd23f;#333;#ffd23f" />
+        </circle>
+        <animateMotion dur="10s" repeatCount="indefinite" rotate="auto" path={rotaTrek} calcMode="linear"
+          keyTimes="0;0.06;0.27;0.35;0.58;0.66;0.9;1" keyPoints={`0;0;${f1};${f1};${f2};${f2};1;1`} />
+      </g>
+    </svg>
+
+    <!-- 4. Micromouse: labirinto 6 x 6, chegada nas 4 células do centro -->
+    <svg class="cena" data-cena="rato" viewBox="0 0 400 400" role="img" aria-label="Labirinto de micromouse visto de cima; um pequeno robô sai do canto e chega ao centro.">
+      <rect x="6" y="6" width="388" height="388" rx="10" fill="#041a04" stroke="#1a5933" stroke-width="2" />
+      <rect x={O} y={O} width={N * C} height={N * C} fill="#0b0b0b" />
+      <rect x={O + 2 * C} y={O + 2 * C} width={2 * C} height={2 * C} fill="#127d12" opacity=".45" />
+      <path d={rotaRato} fill="none" stroke="#8ec49f" stroke-width="2" stroke-dasharray="2 6" opacity=".6" />
+      <path d={paredes.join('')} stroke="#c7d9cd" stroke-width="5" stroke-linecap="square" />
+      <rect x={O} y={O} width={N * C} height={N * C} fill="none" stroke="#c7d9cd" stroke-width="6" />
+      <g>
+        <rect x="-11" y="-10" width="22" height="20" rx="5" fill="#d20733" />
+        <rect x="7" y="-10" width="4" height="20" fill="#ff8aa0" />
+        <animateMotion dur="8s" repeatCount="indefinite" rotate="auto" path={rotaRato} calcMode="linear" keyTimes="0;0.85;1" keyPoints="0;1;1" />
+      </g>
+    </svg>
+  </div>
+  <figcaption>
+    <span class="legenda" aria-live="polite">{cenas[0].legenda}</span>
+    <span class="dots">
+      {cenas.map((c, i) => (
+        <button type="button" class={i === 0 ? 'on' : ''} data-ir={i} aria-label={`Mostrar animação: ${c.legenda}`} data-legenda={c.legenda}></button>
+      ))}
+    </span>
+  </figcaption>
+</figure>
+
+<script>
+  const fig = document.querySelector<HTMLElement>('[data-carrossel]');
+  if (fig) {
+    const cenas = [...fig.querySelectorAll<SVGSVGElement>('.cena')];
+    const dots = [...fig.querySelectorAll<HTMLButtonElement>('[data-ir]')];
+    const legenda = fig.querySelector('.legenda')!;
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let atual = 0;
+    let timer: number | undefined;
+    const mostrar = (i: number) => {
+      atual = (i + cenas.length) % cenas.length;
+      cenas.forEach((c, j) => {
+        c.classList.toggle('on', j === atual);
+        if (j === atual) { c.setCurrentTime?.(0); if (calmo) c.pauseAnimations?.(); else c.unpauseAnimations?.(); }
+        else c.pauseAnimations?.();
+      });
+      dots.forEach((d, j) => d.classList.toggle('on', j === atual));
+      legenda.textContent = dots[atual].dataset.legenda ?? '';
+    };
+    const agendar = () => { if (!calmo) { clearInterval(timer); timer = window.setInterval(() => mostrar(atual + 1), 8000); } };
+    dots.forEach((d, j) => d.addEventListener('click', () => { mostrar(j); agendar(); }));
+    mostrar(0);
+    agendar();
+  }
+</script>
+
+<style>
+  .hero-fig { margin: 0; }
+  .palco { position: relative; width: 100%; max-width: 460px; aspect-ratio: 1; margin: 0 auto; }
+  .cena { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s ease; }
+  .cena.on { opacity: 1; }
+  .rot { font: 500 11px var(--f-mono); fill: #9fb5a7; }
+  .num { font: 800 22px var(--f-display); fill: #352e29; }
+
+  .bot { transform-box: view-box; }
+  .verde { transform: translate(152px, 200px); }
+  .vermelho { transform: translate(248px, 200px); }
+  .cena.on .verde { animation: verde 7s cubic-bezier(.6,0,.3,1) infinite; }
+  .cena.on .vermelho { animation: vermelho 7s cubic-bezier(.6,0,.3,1) infinite; }
+  @keyframes verde {
+    0%, 14%  { transform: translate(152px, 200px); }
+    30%      { transform: translate(178px, 200px); }
+    38%      { transform: translate(175px, 200px) rotate(-3deg); }
+    70%      { transform: translate(318px, 208px) rotate(4deg); }
+    82%      { transform: translate(320px, 208px); }
+    100%     { transform: translate(152px, 200px); }
+  }
+  @keyframes vermelho {
+    0%, 14%  { transform: translate(248px, 200px); opacity: 1; }
+    30%      { transform: translate(222px, 200px); }
+    38%      { transform: translate(225px, 200px) rotate(3deg); }
+    70%      { transform: translate(362px, 210px) rotate(10deg); opacity: 1; }
+    80%      { transform: translate(384px, 216px) rotate(16deg); opacity: 0; }
+    92%      { transform: translate(248px, 200px); opacity: 0; }
+    100%     { transform: translate(248px, 200px); opacity: 1; }
+  }
+
+  figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 460px; margin: 10px auto 0; }
+  .legenda { font: 500 12px var(--f-mono); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .dots { display: flex; gap: 2px; flex-shrink: 0; }
+  .dots button { width: 28px; height: 28px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
+  .dots button::after { content: ''; width: 9px; height: 9px; border: 1.5px solid var(--accent-soft); transition: background .2s, transform .2s; }
+  .dots button.on::after { background: var(--accent-soft); transform: scale(1.15); }
+</style>

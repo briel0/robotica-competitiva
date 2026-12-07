@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Arena from '../components/Arena.astro';
+import Hero from '../components/Hero.astro';
 import Modalidade from '../components/Modalidade.astro';
 import { FORM_URL } from '../config';
 
@@ -63,7 +63,7 @@ const glossario = [
           <div><dt>exercícios</dt><dd>{exercicios.length}</dd></div>
         </dl>
       </div>
-      <Arena />
+      <Hero />
     </div>
   </section>
 
