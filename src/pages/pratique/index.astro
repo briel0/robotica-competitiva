@@ -1,60 +1,76 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { TRILHAS, ordenar } from '../../trilhas';
 
 const base = import.meta.env.BASE_URL;
-const exercicios = (await getCollection('exercicios')).sort((a, b) => a.data.letra.localeCompare(b.data.letra));
+const exercicios = ordenar(await getCollection('exercicios'));
+const trilhas = (Object.keys(TRILHAS) as (keyof typeof TRILHAS)[]).map((t) => ({ id: t, ...TRILHAS[t], itens: exercicios.filter((e) => e.data.tipo === t) }));
 ---
-<Base title="Pratique" description="Problemas de Arduino no formato de maratona, tirados de robôs de competição reais.">
+<Base title="Pratique" description="Problemas de programação, eletrônica e mecânica tirados de robôs de competição reais.">
   <div class="wrap">
     <p class="crumbs"><a href={base}>início</a> / pratique</p>
     <header class="head">
-      <p class="kicker">{'{ pratique · arduino }'}</p>
-      <h1>Problemas de robô, formato maratona</h1>
+      <p class="kicker">{'{ pratique · programação, eletrônica e mecânica }'}</p>
+      <h1>Problemas de robô de verdade</h1>
       <p class="lead">
-        Cada problema é um pedaço do código de um robô de competição. Leia o enunciado, escreva o programa no
-        simulador e confira com os exemplos. Tente 15 minutos sozinho antes de pedir ajuda.
+        Cada problema é uma parte de um robô de competição: um pedaço do código, um circuito ou uma peça. Tudo roda no
+        navegador e de graça. Tente 15 minutos sozinho antes de pedir ajuda.
       </p>
+      <nav class="atalhos" aria-label="Trilhas">
+        {trilhas.map((t) => <a href={`#${t.id}`}>{t.nome} <span>({t.itens.length})</span></a>)}
+      </nav>
     </header>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th scope="col">#</th><th scope="col">Problema</th><th scope="col">Dificuldade</th><th scope="col">Conceitos</th><th scope="col">Modalidade</th></tr>
-        </thead>
-        <tbody>
-          {exercicios.map((e) => (
-            <tr>
-              <td class="letra">{e.data.letra}</td>
-              <td><a href={`${base}pratique/${e.id}/`}>{e.data.titulo}</a><br /><span class="muted resumo">{e.data.resumo}</span></td>
-              <td><span class={`tag ${e.data.dificuldade === 'Iniciante' ? 'easy' : 'mid'}`}>{e.data.dificuldade}</span></td>
-              <td><div class="tags">{e.data.conceitos.map((c) => <span class="tag">{c}</span>)}</div></td>
-              <td class="muted">{e.data.modalidade}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    {trilhas.map((t) => (
+      <section class="trilha" id={t.id}>
+        <div class="trilha-head">
+          <h2>{t.nome}</h2>
+          <span class="tag">{t.ferramenta}</span>
+        </div>
+        <p class="muted">{t.desc}</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">#</th><th scope="col">Problema</th><th scope="col">Dificuldade</th><th scope="col">Conceitos</th><th scope="col">Modalidade</th></tr>
+            </thead>
+            <tbody>
+              {t.itens.map((e) => (
+                <tr>
+                  <td class="letra">{e.data.letra}</td>
+                  <td><a href={`${base}pratique/${e.id}/`}>{e.data.titulo}</a><br /><span class="muted resumo">{e.data.resumo}</span></td>
+                  <td><span class={`tag ${e.data.dificuldade === 'Iniciante' ? 'easy' : 'mid'}`}>{e.data.dificuldade}</span></td>
+                  <td><div class="tags">{e.data.conceitos.map((c) => <span class="tag">{c}</span>)}</div></td>
+                  <td class="muted">{e.data.modalidade}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
 
     <section class="how">
-      <h2>Como resolver</h2>
-      <ol>
-        <li>Cada problema tem um <b>simulador de Arduino embutido na página</b> (Wokwi), com o circuito montado e o código inicial pronto. Não precisa instalar nada.</li>
-        <li>Escreva a sua solução na função marcada com <code>TODO</code> e clique em ▶.</li>
-        <li><b>Modo teste:</b> digite a entrada no monitor serial e compare a saída com o exemplo.</li>
-        <li><b>Modo robô:</b> mexa nos botões, chaves e potenciômetros e veja os LEDs reagirem à sua solução.</li>
-      </ol>
-      <p class="note">
-        <strong>Formato de maratona.</strong> A entrada e a saída são texto puro pela porta serial, igual nas maratonas de
-        programação. Isso permite, no futuro, corrigir as soluções automaticamente.
-      </p>
+      <h2>Como funciona</h2>
+      <ul>
+        <li><b>Programação</b> e <b>eletrônica</b> usam um simulador de Arduino embutido na página (Wokwi). Na programação, o circuito está montado e você escreve a função marcada com <code>TODO</code>. Na eletrônica, o código está pronto e você liga os fios.</li>
+        <li>Nos de programação, o <b>modo teste</b> recebe a entrada pelo monitor serial e mostra a saída, para comparar com os exemplos. Esse formato de entrada e saída em texto vem das maratonas de programação e permite, no futuro, corrigir as soluções automaticamente.</li>
+        <li><b>Mecânica</b> usa qualquer programa de CAD: Onshape (navegador, grátis) ou Fusion (grátis para educação). Você modela a peça a partir do desenho cotado e digita o volume dela na página, que confere na hora.</li>
+      </ul>
     </section>
   </div>
 </Base>
 
 <style>
-  .head { margin-bottom: 32px; }
+  .head { margin-bottom: 16px; }
   .head h1 { font-size: clamp(34px, 5vw, 52px); }
+  .atalhos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; font: 600 14px var(--f-mono); }
+  .atalhos a { padding: 8px 14px; border: 1px solid var(--line); background: var(--surface); text-decoration: none; }
+  .atalhos a:hover { border-color: var(--accent-soft); }
+  .atalhos span { color: var(--ink-3); }
+  .trilha { margin-top: 48px; }
+  .trilha-head { display: flex; align-items: center; gap: 12px; }
+  .trilha-head h2 { margin: 0; }
   .table-wrap { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
   table { min-width: 760px; }
   .letra { font: 800 26px var(--f-display); color: var(--accent-soft); width: 56px; }
@@ -62,5 +78,5 @@ const exercicios = (await getCollection('exercicios')).sort((a, b) => a.data.let
   .resumo { font-size: 14px; }
   tr:last-child > * { border-bottom: 0; }
   .how { max-width: 760px; margin: 56px 0 72px; }
-  .how li { margin: 6px 0; }
+  .how li { margin: 8px 0; }
 </style>

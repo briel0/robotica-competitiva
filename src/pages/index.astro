@@ -3,11 +3,12 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Modalidade from '../components/Modalidade.astro';
+import { TRILHAS, ordenar } from "../trilhas";
 import { FORM_URL } from '../config';
 
 const base = import.meta.env.BASE_URL;
 const competicoes = (await getCollection('competicoes')).sort((a, b) => a.data.ordem - b.data.ordem);
-const exercicios = (await getCollection('exercicios')).sort((a, b) => a.data.letra.localeCompare(b.data.letra));
+const exercicios = ordenar(await getCollection('exercicios'));
 const corCard = { green: '', red: 'red', blue: 'blue', grass: 'grass' } as const;
 
 const modalidades = [
@@ -55,7 +56,7 @@ const glossario = [
         </p>
         <div class="actions">
           <a class="btn" href="#competicoes">Ver as competições</a>
-          <a class="btn ghost" href={`${base}pratique/`}>Praticar com Arduino</a>
+          <a class="btn ghost" href={`${base}pratique/`}>Praticar</a>
         </div>
         <dl class="stats">
           <div><dt>competições</dt><dd>{competicoes.length}</dd></div>
@@ -215,10 +216,10 @@ const glossario = [
     <div class="wrap">
       <div class="section-head">
         <p class="kicker">{'{ pratique }'}</p>
-        <h2>Problemas de verdade, em formato de maratona</h2>
+        <h2>Problemas de robô de verdade</h2>
         <p>
-          Cada exercício é um pedaço real do código de um robô de competição, com entrada, saída e exemplos.
-          Cada um vem com o circuito montado num simulador de Arduino dentro da página: dá para resolver sem comprar nada.
+          Três trilhas, todas tiradas de robôs de competição: <b>programação</b> (um pedaço do código, com entrada, saída e exemplos),
+          <b>eletrônica</b> (montar o circuito) e <b>mecânica</b> (modelar uma peça num CAD). Tudo roda no navegador: dá para começar sem comprar nada.
         </p>
       </div>
       <div class="cards">
@@ -227,7 +228,7 @@ const glossario = [
             <span class="path">/pratique/{e.id}</span>
             <h3>{e.data.letra} · {e.data.titulo}</h3>
             <p>{e.data.resumo}</p>
-            <div class="tags"><span class={`tag ${e.data.dificuldade === 'Iniciante' ? 'easy' : 'mid'}`}>{e.data.dificuldade}</span><span class="tag">{e.data.modalidade}</span></div>
+            <div class="tags"><span class={`tag ${e.data.dificuldade === 'Iniciante' ? 'easy' : 'mid'}`}>{e.data.dificuldade}</span><span class="tag">{TRILHAS[e.data.tipo].nome}</span></div>
           </a>
         ))}
       </div>

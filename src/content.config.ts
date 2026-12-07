@@ -17,7 +17,8 @@ const competicoes = defineCollection({
   }),
 });
 
-// Problemas no estilo maratona: entrada e saída pela Serial, para um juiz automático no futuro.
+// Três trilhas: programação (entrada e saída pela Serial), eletrônica (montar o circuito no Wokwi)
+// e mecânica (modelar a peça num CAD a partir do desenho cotado e conferir pelo volume).
 const exercicios = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/exercicios' }),
   schema: z.object({
@@ -27,7 +28,10 @@ const exercicios = defineCollection({
     conceitos: z.array(z.string()),
     modalidade: z.string(),
     resumo: z.string(),
-    wokwi: z.string().regex(/^[0-9]+$/), // id do projeto salvo no Wokwi (código em wokwi/<slug>/)
+    tipo: z.enum(["programacao", "eletronica", "mecanica"]).default("programacao"),
+    wokwi: z.string().regex(/^[0-9]+$/).optional(), // id do projeto salvo no Wokwi (código em wokwi/<slug>/)
+    peca: z.enum(["lamina", "suporte", "cubo"]).optional(), // desenho em src/components/Peca.astro
+    volume: z.number().optional(), // mm³, resposta esperada (tolerância de 0,1%: o CAD dá o volume exato)
   }),
 });
 

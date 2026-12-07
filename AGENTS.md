@@ -37,12 +37,17 @@ Ao implementar algo que dependa de uma decisão, relembre qual caminho foi escol
 | 10 | Dados voláteis | Datas e valores de inscrição não vão como fato: cada ficha manda conferir o site oficial e diz quando foi levantada (dez/2026) | Copiar valores do ano |
 | 11 | Fonte das regras | Tudo o que o site diz sobre sumô, seguidor de linha e as outras categorias da RoboCore (inclusive os exercícios) segue os **regulamentos oficiais da RoboCore** usados na RCX 2026, em events.robocore.net: Sumô v3.1 (11/08/2025), Seguidor de Linha (03/09/2024), Perseguidor de Linha (12/12/2023) e Trekking. Ex.: a largada do Mini e do Mega Sumô autônomos é pelo controle IR do juiz (1 Pronto, 2 Start, 3 Stop permanente); a pausa de 5 s só existe no Sumô LEGO; a pista do seguidor é preta com linha branca de 19 mm | Regras genéricas de sumô (a pausa de 5 s foi um erro corrigido em 07/12/2026) |
 | 12 | Código no Wokwi | Os sketches têm **no máximo 60 colunas** e o simulador ocupa a largura da tela, para o código caber sem rolagem horizontal no PC | Quebra de linha automática (o Wokwi não deixa configurar no embed) |
+| 13 | Trilhas do Pratique | Três trilhas: **programação** (A–D, função TODO + modo teste pela Serial), **eletrônica** (E–F, código pronto e peças soltas no Wokwi; o aluno liga os fios) e **mecânica** (G–I, desenho cotado, modelar em qualquer CAD) | Só Arduino; contas de física com resposta numérica |
+| 14 | Conferência da mecânica | O aluno digita o **volume** que o CAD mostra; tolerância de 0,1% (o CAD é exato; um furo a menos na lâmina muda 0,3%). Volumes calculados à mão e conferidos em node | Comparar a olho; tolerância de 1% (deixava passar peça sem furos) |
+| 15 | Gabarito 3D | Peças geradas em three.js (`src/scripts/visor3d.ts`) com as mesmas cotas de `Peca.astro`, carregadas só ao abrir o gabarito; sem WebGL fica a isométrica em SVG | Arquivos STL/GLB (mais um formato para manter) |
 
 ## Backlog
 
 - [x] Questionário criado em 07/12/2026 (conta pessoal do Gabriel, projeto "Projeto sem título" no Apps Script) e embutido
 - [ ] Revisão de linguagem pela Isabela (público jovem), como diz o relatório
 - [ ] Fotos de robôs da TamanduTech (com autorização) no topo e nas modalidades
+- [ ] Ao mudar as cotas de uma peça, mudar em 3 lugares: `Peca.astro` (desenho), `visor3d.ts` (3D) e `volume` no .md
+- [ ] Exercício de eletrônica com motor e ponte H (o Wokwi não simula motor DC)
 - [ ] Ao mudar `wokwi/<slug>/`, atualizar também o projeto salvo no Wokwi (conta do Gabriel), senão o embed fica desatualizado
 - [ ] Juiz automático (Wokwi CI ou compilar para x86 e comparar a saída)
 - [ ] Contador de acessos (o relatório cita): GoatCounter ou similar, sem cookies

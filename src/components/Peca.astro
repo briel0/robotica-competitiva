@@ -1,0 +1,192 @@
+---
+// Desenho técnico cotado (modo "desenho") e vista isométrica do gabarito (modo "gabarito")
+// das peças dos problemas de mecânica. Todas as medidas em mm.
+interface Props { peca: 'lamina' | 'suporte' | 'cubo'; modo: 'desenho' | 'gabarito' }
+const { peca, modo } = Astro.props;
+
+const f = (n: number) => +n.toFixed(2);
+const num = (n: number) => String(n).replace('.', ',');
+
+// ---------- cotas ----------
+// cota horizontal entre x1 e x2, linha em y, extensões a partir de yRef
+function cotaH(x1: number, x2: number, y: number, yRef: number, txt: string) {
+  const s = y < yRef ? -1 : 1;
+  return `<g class="cota"><path d="M${x1} ${yRef + s}V${y + s * 1.5}M${x2} ${yRef + s}V${y + s * 1.5}M${x1} ${y}H${x2}"/>` +
+    `<path class="seta" d="M${x1} ${y}l2.2 -.9v1.8zM${x2} ${y}l-2.2 -.9v1.8z"/>` +
+    `<text x="${f((x1 + x2) / 2)}" y="${y - 1.2}" text-anchor="middle">${txt}</text></g>`;
+}
+function cotaV(y1: number, y2: number, x: number, xRef: number, txt: string) {
+  const s = x < xRef ? -1 : 1;
+  const tx = x + s * 1.4;
+  return `<g class="cota"><path d="M${xRef + s} ${y1}H${x + s * 1.5}M${xRef + s} ${y2}H${x + s * 1.5}M${x} ${y1}V${y2}"/>` +
+    `<path class="seta" d="M${x} ${y1}l-.9 2.2h1.8zM${x} ${y2}l-.9 -2.2h1.8z"/>` +
+    `<text x="${f(tx)}" y="${f((y1 + y2) / 2 + 1.2)}" text-anchor="${s < 0 ? 'end' : 'start'}">${txt}</text></g>`;
+}
+const nota = (x: number, y: number, txt: string, anchor = 'start') => `<text class="nota" x="${x}" y="${y}" text-anchor="${anchor}">${txt}</text>`;
+const titulo = (x: number, y: number, txt: string) => `<text class="vista" x="${x}" y="${y}">${txt}</text>`;
+const circ = (cx: number, cy: number, r: number, cls = 'aresta') => `<circle class="${cls}" cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}"/>`;
+const eixo = (x1: number, y1: number, x2: number, y2: number) => `<path class="eixo" d="M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}"/>`;
+const cruz = (cx: number, cy: number, r: number) => eixo(cx - r - 2, cy, cx + r + 2, cy) + eixo(cx, cy - r - 2, cx, cy + r + 2);
+
+// ---------- isométrico ----------
+const C = Math.cos(Math.PI / 6), S = Math.sin(Math.PI / 6);
+type V3 = [number, number, number];
+const iso = ([x, y, z]: V3, k: number, ox: number, oy: number) => [f(ox + (x + y) * C * k), f(oy + (x - y) * S * k - z * k)];
+const poli = (pts: V3[], cls: string, k: number, ox: number, oy: number) =>
+  `<path class="${cls}" d="M${pts.map((p) => iso(p, k, ox, oy).join(' ')).join('L')}Z"/>`;
+const circulo3 = (c: V3, r: number, plano: 'xy' | 'xz', n = 40): V3[] =>
+  Array.from({ length: n }, (_, i) => {
+    const t = (i / n) * 2 * Math.PI, a = r * Math.cos(t), b = r * Math.sin(t);
+    return plano === 'xy' ? [c[0] + a, c[1] + b, c[2]] : [c[0] + a, c[1], c[2] + b];
+  });
+
+let svg = '', vb = '0 0 100 100', alt = '';
+
+if (peca === 'lamina' && modo === 'desenho') {
+  vb = '0 0 150 100';
+  alt = 'Desenho técnico da lâmina: placa de 96 por 30 mm, 3 mm de espessura, chanfro de 6 por 3 mm na frente e dois furos de 3,2 mm.';
+  const X = 22, Y = 14; // vista de cima: frente (y = 0) embaixo
+  svg += titulo(X, 8, 'VISTA DE CIMA');
+  svg += `<rect class="aresta" x="${X}" y="${Y}" width="96" height="30"/>`;
+  svg += `<path class="aresta fina" d="M${X} ${Y + 24}H${X + 96}"/>`;
+  for (const hx of [18, 78]) svg += circ(X + hx, Y + 10, 1.6) + cruz(X + hx, Y + 10, 1.6);
+  svg += cotaH(X, X + 96, Y - 5, Y, '96');
+  svg += cotaV(Y, Y + 30, X + 103, X + 96, '30');
+  svg += cotaH(X, X + 18, Y + 38, Y + 30, '18');
+  svg += cotaH(X + 18, X + 78, Y + 38, Y + 30, '60');
+  svg += cotaV(Y, Y + 10, X - 7, X, '10');
+  svg += nota(X + 20, Y + 7, '2× Ø3,2 passante');
+  svg += nota(X + 98, Y + 27.5, 'frente', 'start');
+  const SX = 22, SY = 80, k = 2; // perfil (vista lateral) em 2:1, frente à esquerda
+  svg += titulo(SX, SY - 14, 'VISTA LATERAL · ESCALA 2:1');
+  svg += `<path class="aresta" d="M${SX} ${SY}H${SX + 30 * k}V${SY - 3 * k}H${SX + 6 * k}Z"/>`;
+  svg += cotaH(SX, SX + 6 * k, SY + 7, SY, '6');
+  svg += cotaH(SX, SX + 30 * k, SY + 15, SY, '30');
+  svg += cotaV(SY - 3 * k, SY, SX + 30 * k + 7, SX + 30 * k, '3');
+  svg += nota(SX + 74, SY - 1, 'chanfro 6 × 3: frente em faca');
+}
+
+if (peca === 'lamina' && modo === 'gabarito') {
+  vb = '-6 -10 135 72'; alt = 'Vista isométrica da lâmina pronta.';
+  const k = 1, ox = 0, oy = 20;
+  svg += poli([[0, 6, 3], [96, 6, 3], [96, 30, 3], [0, 30, 3]], 'f-topo', k, ox, oy);
+  svg += poli([[0, 0, 0], [96, 0, 0], [96, 6, 3], [0, 6, 3]], 'f-frente', k, ox, oy);
+  svg += poli([[96, 0, 0], [96, 30, 0], [96, 30, 3], [96, 6, 3]], 'f-lado', k, ox, oy);
+  for (const hx of [18, 78]) svg += poli(circulo3([hx, 20, 3], 1.6, 'xy'), 'furo', k, ox, oy);
+}
+
+if (peca === 'suporte' && modo === 'desenho') {
+  vb = '0 0 150 108';
+  alt = 'Desenho técnico do suporte em L: 60 mm de comprimento, base de 12 por 3 mm, parede de 15 mm de altura e 3 mm de espessura, 3 furos de 3 mm e 2 furos de 3,2 mm.';
+  const k = 1.5, X = 14, Y = 18; // vista de cima: frente (y = 0) embaixo
+  svg += titulo(X, 4, 'VISTA DE CIMA');
+  svg += `<rect class="aresta" x="${X}" y="${Y}" width="${60 * k}" height="${12 * k}"/>`;
+  svg += `<path class="aresta fina" d="M${X} ${Y + 3 * k}H${X + 60 * k}"/>`;
+  for (const hx of [15, 30, 45]) svg += circ(X + hx * k, Y + (12 - 4.5) * k, 1.5 * k) + cruz(X + hx * k, Y + 7.5 * k, 1.5 * k);
+  svg += cotaH(X, X + 15 * k, Y - 5, Y, '15');
+  svg += cotaH(X + 15 * k, X + 30 * k, Y - 5, Y, '15');
+  svg += cotaH(X + 30 * k, X + 45 * k, Y - 5, Y, '15');
+  svg += cotaV(Y + 7.5 * k, Y + 12 * k, X + 60 * k + 6, X + 60 * k, '4,5');
+  svg += nota(X + 60 * k + 6, Y + 3, '3× Ø3 passante');
+  const FY = 52; // vista de frente: parede de pé, base embaixo
+  svg += titulo(X, FY - 6, 'VISTA DE FRENTE');
+  svg += `<rect class="aresta" x="${X}" y="${FY}" width="${60 * k}" height="${15 * k}"/>`;
+  svg += `<path class="aresta fina" d="M${X} ${FY + 12 * k}H${X + 60 * k}"/>`;
+  for (const hx of [5, 55]) svg += circ(X + hx * k, FY + 6 * k, 1.6 * k) + cruz(X + hx * k, FY + 6 * k, 1.6 * k);
+  svg += cotaH(X, X + 60 * k, FY + 15 * k + 8, FY + 15 * k, '60');
+  svg += cotaH(X, X + 5 * k, FY + 15 * k + 16, FY + 15 * k, '5');
+  svg += cotaV(FY + 6 * k, FY + 15 * k, X - 6, X, '9');
+  svg += nota(X + 12, FY + 7, '2× Ø3,2 passante');
+  const SX = 118, SY = FY; // vista lateral: perfil em L, frente à esquerda
+  svg += titulo(SX - 6, FY - 6, 'LATERAL');
+  const L = (y: number, z: number) => `${f(SX + y * k)} ${f(SY + (15 - z) * k)}`;
+  svg += `<path class="aresta" d="M${L(0, 0)}L${L(12, 0)}L${L(12, 15)}L${L(9, 15)}L${L(9, 3)}L${L(0, 3)}Z"/>`;
+  svg += cotaH(SX, SX + 12 * k, SY + 15 * k + 8, SY + 15 * k, '12');
+  svg += cotaH(SX + 9 * k, SX + 12 * k, SY - 3, SY, '3');
+  svg += cotaV(SY + 12 * k, SY + 15 * k, SX - 4, SX, '3');
+  svg += cotaV(SY, SY + 15 * k, SX + 12 * k + 6, SX + 12 * k, '15');
+}
+
+if (peca === 'suporte' && modo === 'gabarito') {
+  vb = '-6 -16 90 64'; alt = 'Vista isométrica do suporte pronto.';
+  const k = 1, ox = 0, oy = 20;
+  svg += poli([[0, 12, 15], [60, 12, 15], [60, 9, 15], [0, 9, 15]], 'f-topo', k, ox, oy);
+  svg += poli([[0, 9, 3], [60, 9, 3], [60, 9, 15], [0, 9, 15]], 'f-frente', k, ox, oy);
+  for (const hx of [5, 55]) svg += poli(circulo3([hx, 9, 9], 1.6, 'xz'), 'furo', k, ox, oy);
+  svg += poli([[0, 0, 3], [60, 0, 3], [60, 9, 3], [0, 9, 3]], 'f-topo', k, ox, oy);
+  for (const hx of [15, 30, 45]) svg += poli(circulo3([hx, 4.5, 3], 1.5, 'xy'), 'furo', k, ox, oy);
+  svg += poli([[0, 0, 0], [60, 0, 0], [60, 0, 3], [0, 0, 3]], 'f-frente', k, ox, oy);
+  svg += poli([[60, 0, 0], [60, 12, 0], [60, 12, 15], [60, 9, 15], [60, 9, 3], [60, 0, 3]], 'f-lado', k, ox, oy);
+}
+
+// eixo em D: círculo de Ø3 com um lado plano a 1 mm do centro (medida 2,5 no "D")
+const dPts = (cx: number, cy: number, k: number, n = 36) => {
+  const r = 1.5, a = Math.acos(1 / r), pts: [number, number][] = [];
+  for (let i = 0; i <= n; i++) { const t = a + (i / n) * (2 * Math.PI - 2 * a); pts.push([cx + r * Math.cos(t) * k, cy + r * Math.sin(t) * k]); }
+  return pts;
+};
+
+if (peca === 'cubo' && modo === 'desenho') {
+  vb = '0 0 200 120';
+  alt = 'Desenho técnico do cubo de roda: flange de 24 mm de diâmetro e 3 mm de espessura, corpo de 10 mm de diâmetro, altura total de 12 mm, furo em D de 3 mm com lado plano a 2,5 mm e 4 furos de 2,2 mm num círculo de 17 mm.';
+  const k = 3, cx = 52, cy = 62;
+  svg += titulo(10, 10, 'VISTA DE CIMA');
+  svg += circ(cx, cy, 12 * k) + circ(cx, cy, 5 * k);
+  svg += circ(cx, cy, 8.5 * k, 'eixo');
+  for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) svg += circ(cx + a * 8.5 * k, cy + b * 8.5 * k, 1.1 * k);
+  svg += `<path class="aresta" d="M${dPts(cx, cy, k).map((p) => p.map(f).join(' ')).join('L')}Z"/>`;
+  svg += cruz(cx, cy, 12 * k);
+  svg += cotaH(cx - 12 * k, cx + 12 * k, cy - 12 * k - 8, cy - 12 * k, 'Ø24');
+  svg += nota(cx + 8.5 * k + 5, cy - 8.5 * k - 2, '4× Ø2,2 passante');
+  svg += nota(cx + 8.5 * k + 5, cy - 8.5 * k + 3, 'em círculo de Ø17');
+  svg += nota(cx - 12 * k, cy + 12 * k + 9, 'corpo Ø10 · furo em D: Ø3,');
+  svg += nota(cx - 12 * k, cy + 12 * k + 14, 'lado plano a 2,5 da borda oposta');
+  const SX = 150, base = 100; // vista lateral, em corte nada: arestas ocultas tracejadas
+  svg += titulo(SX - 36, 10, 'VISTA LATERAL');
+  svg += `<path class="aresta" d="M${SX - 12 * k} ${base}H${SX + 12 * k}V${base - 3 * k}H${SX + 5 * k}V${base - 12 * k}H${SX - 5 * k}V${base - 3 * k}H${SX - 12 * k}Z"/>`;
+  svg += `<path class="oculta" d="M${SX - 1.5 * k} ${base}V${base - 12 * k}M${SX + 1 * k} ${base}V${base - 12 * k}M${SX - 9.6 * k} ${base}V${base - 3 * k}M${SX - 7.4 * k} ${base}V${base - 3 * k}M${SX + 7.4 * k} ${base}V${base - 3 * k}M${SX + 9.6 * k} ${base}V${base - 3 * k}"/>`;
+  svg += eixo(SX, base + 3, SX, base - 12 * k - 3);
+  svg += cotaV(base - 3 * k, base, SX + 12 * k + 6, SX + 12 * k, '3');
+  svg += cotaV(base - 12 * k, base, SX - 12 * k - 6, SX - 12 * k, '12');
+  svg += cotaH(SX - 5 * k, SX + 5 * k, base - 12 * k - 6, base - 12 * k, 'Ø10');
+}
+
+if (peca === 'cubo' && modo === 'gabarito') {
+  vb = '-34 -36 68 62'; alt = 'Vista isométrica do cubo de roda pronto.';
+  const k = 1.6, ox = 0, oy = 0;
+  // cilindro: lateral (elipse de baixo + faixa) e tampa (elipse de cima)
+  const cil = (r: number, z0: number, z1: number) => {
+    const [, yb] = iso([0, 0, z0], k, ox, oy), [, yt] = iso([0, 0, z1], k, ox, oy);
+    const rx = f(r * C * Math.SQRT2 * k), ry = f(r * S * Math.SQRT2 * k);
+    return `<path class="f-lado" d="M${-rx} ${yt}V${yb}A${rx} ${ry} 0 0 0 ${rx} ${yb}V${yt}Z"/>` +
+      `<ellipse class="f-topo" cx="0" cy="${yt}" rx="${rx}" ry="${ry}"/>`;
+  };
+  svg += cil(12, 0, 3);
+  for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) svg += poli(circulo3([a * 8.5, b * 8.5, 3], 1.1, 'xy'), 'furo', k, ox, oy);
+  svg += cil(5, 3, 12);
+  const d: V3[] = dPts(0, 0, 1).map(([x, y]) => [x, y, 12]);
+  svg += poli(d, 'furo', k, ox, oy);
+}
+---
+<figure class={`peca ${modo}`}>
+  <svg viewBox={vb} role="img" aria-label={alt}><Fragment set:html={svg} /></svg>
+</figure>
+
+<style>
+  .peca { margin: 1em 0 1.5em; background: var(--sunk); border: 1px solid var(--line); padding: 14px; }
+  .peca svg { width: 100%; height: auto; }
+  .gabarito svg { max-width: 460px; margin: 0 auto; }
+  .peca :global(.aresta) { fill: none; stroke: #fff; stroke-width: .45; stroke-linejoin: round; }
+  .peca :global(.fina) { stroke-width: .25; }
+  .peca :global(.oculta) { fill: none; stroke: #c7d9cd; stroke-width: .3; stroke-dasharray: 1.4 1; }
+  .peca :global(.eixo) { fill: none; stroke: #7fb4f5; stroke-width: .22; stroke-dasharray: 4 1 .8 1; }
+  .peca :global(.cota path) { fill: none; stroke: #8ec49f; stroke-width: .22; }
+  .peca :global(.cota .seta) { fill: #8ec49f; stroke: none; }
+  .peca :global(text) { font-family: var(--f-mono); font-size: 3.4px; fill: #8ec49f; }
+  .peca :global(.nota) { fill: #c7d9cd; font-size: 3px; }
+  .peca :global(.vista) { fill: #9fb5a7; font-size: 3px; letter-spacing: .08em; }
+  .peca :global(.f-topo) { fill: #8ec49f; stroke: #062406; stroke-width: .3; }
+  .peca :global(.f-frente) { fill: #009541; stroke: #062406; stroke-width: .3; }
+  .peca :global(.f-lado) { fill: #127d12; stroke: #062406; stroke-width: .3; }
+  .peca :global(.furo) { fill: #041a04; stroke: #062406; stroke-width: .2; }
+</style>
