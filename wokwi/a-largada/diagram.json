@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "author": "Robótica Competitiva",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "btn", "top": 260, "left": 60, "attrs": { "color": "green", "label": "largada" } },
+    { "type": "wokwi-led", "id": "espera", "top": -110, "left": 150, "attrs": { "color": "red", "label": "espera" } },
+    { "type": "wokwi-led", "id": "luta", "top": -110, "left": 220, "attrs": { "color": "green", "label": "luta" } }
+  ],
+  "connections": [
+    [ "btn:1.l", "uno:2", "green", [] ],
+    [ "btn:2.l", "uno:GND.2", "black", [] ],
+    [ "espera:A", "uno:12", "red", [] ],
+    [ "espera:C", "uno:GND.1", "black", [] ],
+    [ "luta:A", "uno:13", "green", [] ],
+    [ "luta:C", "uno:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}

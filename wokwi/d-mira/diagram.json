@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "author": "Robótica Competitiva",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "p0", "top": 270, "left": -20, "attrs": { "label": "-60°" } },
+    { "type": "wokwi-potentiometer", "id": "p1", "top": 270, "left": 60, "attrs": { "label": "-30°" } },
+    { "type": "wokwi-potentiometer", "id": "p2", "top": 270, "left": 140, "attrs": { "label": "0°" } },
+    { "type": "wokwi-potentiometer", "id": "p3", "top": 270, "left": 220, "attrs": { "label": "+30°" } },
+    { "type": "wokwi-potentiometer", "id": "p4", "top": 270, "left": 300, "attrs": { "label": "+60°" } },
+    { "type": "wokwi-led", "id": "lesq", "top": -110, "left": 100, "attrs": { "color": "yellow", "label": "ESQ" } },
+    { "type": "wokwi-led", "id": "lfrente", "top": -110, "left": 170, "attrs": { "color": "red", "label": "FRENTE" } },
+    { "type": "wokwi-led", "id": "ldir", "top": -110, "left": 240, "attrs": { "color": "yellow", "label": "DIR" } }
+  ],
+  "connections": [
+    [ "p0:SIG", "uno:A0", "orange", [] ], [ "p0:GND", "uno:GND.2", "black", [] ], [ "p0:VCC", "uno:5V", "red", [] ],
+    [ "p1:SIG", "uno:A1", "orange", [] ], [ "p1:GND", "uno:GND.2", "black", [] ], [ "p1:VCC", "uno:5V", "red", [] ],
+    [ "p2:SIG", "uno:A2", "orange", [] ], [ "p2:GND", "uno:GND.2", "black", [] ], [ "p2:VCC", "uno:5V", "red", [] ],
+    [ "p3:SIG", "uno:A3", "orange", [] ], [ "p3:GND", "uno:GND.2", "black", [] ], [ "p3:VCC", "uno:5V", "red", [] ],
+    [ "p4:SIG", "uno:A4", "orange", [] ], [ "p4:GND", "uno:GND.2", "black", [] ], [ "p4:VCC", "uno:5V", "red", [] ],
+    [ "lesq:A", "uno:9", "yellow", [] ], [ "lesq:C", "uno:GND.1", "black", [] ],
+    [ "lfrente:A", "uno:10", "red", [] ], [ "lfrente:C", "uno:GND.1", "black", [] ],
+    [ "ldir:A", "uno:11", "yellow", [] ], [ "ldir:C", "uno:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}
