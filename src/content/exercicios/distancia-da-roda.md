@@ -6,15 +6,15 @@ robo: false
 dificuldade: "Iniciante"
 conceitos: ["variáveis","double","contas"]
 modalidade: "Todas"
-resumo: "Primeiro passo: leia números, guarde em variáveis e calcule quantos centímetros o robô anda com as voltas da roda."
+resumo: "Leia números, guarde em variáveis e calcule quantos centímetros o robô anda com as voltas da roda."
 maratona: {"modelo":"#include <iostream>\n#include <cstdio>\nusing namespace std;\n\nint main() {\n    double diametro, voltas;\n    cin >> diametro >> voltas;\n\n    // TODO: calcule a distância em cm e guarde\n    // numa variável. Dica: o perímetro é 3.14159 * diametro.\n    double cm = 0;\n\n    printf(\"%.1f\\n\", cm); // imprime com 1 casa decimal\n    return 0;\n}\n","exemplo":"32 10\n","testes":[{"entrada":"32 10\n","saida":"100.5\n"},{"entrada":"40 2.5\n","saida":"31.4\n"},{"entrada":"65 1\n","saida":"20.4\n"},{"entrada":"50 0\n","saida":"0.0\n"},{"entrada":"100 1000\n","saida":"31415.9\n"},{"entrada":"10 3\n","saida":"9.4\n"},{"entrada":"66 7.5\n","saida":"155.5\n"},{"entrada":"80 12.5\n","saida":"314.2\n"}]}
 ---
 
 ## Contexto
 
-Todo robô precisa saber **quanto andou**. Cada volta completa da roda faz o robô andar o comprimento da borda dela, o **perímetro**. Para uma roda de diâmetro `D`, o perímetro é `π × D`. Então, depois de `V` voltas, o robô andou `π × D × V`.
+Em várias modalidades, saber **quanto o robô andou** ajuda: no resgate da OBR, para avançar uma distância certa; no micromouse, para contar as casas do labirinto. Cada volta completa da roda faz o robô andar o comprimento da borda dela, o **perímetro**. Para uma roda de diâmetro `D`, o perímetro é `π × D`. Então, depois de `V` voltas, o robô andou `π × D × V`.
 
-Os robôs de verdade contam as voltas do motor com um sensor, o *encoder*, e fazem exatamente essa conta.
+Esses robôs contam as voltas do motor com um sensor, o *encoder*, e fazem exatamente essa conta.
 
 ## Tarefa
 
