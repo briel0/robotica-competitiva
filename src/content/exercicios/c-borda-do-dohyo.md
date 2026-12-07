@@ -10,11 +10,11 @@ wokwi: "482728160459505665"
 
 ## Contexto
 
-O ringue de sumô (o *dohyō*) é preto com uma **borda branca**. Um sensor embaixo do robô avisa quando ele chega na borda. O robô não pode simplesmente parar: ele precisa **dar ré por um tempo, girar e só então voltar a avançar**. Esse "lembrar do que estava fazendo" é uma **máquina de estados**.
+Pelo regulamento de Sumô da RoboCore, o ringue (o *dohyō*) é preto, com uma **linha branca na borda**, a *tawara*: 2,5 cm de largura num dohyō de 77 cm no Mini Sumô, e 5 cm num de 154 cm no Mega Sumô. Se qualquer parte do robô tocar fora do dohyō, o adversário ganha o ponto (*yuko*). Um sensor embaixo do robô avisa quando ele chega na borda. O robô não pode simplesmente parar: ele precisa **dar ré por um tempo, girar e só então voltar a avançar**. Esse "lembrar do que estava fazendo" é uma **máquina de estados**.
 
 ## Tarefa
 
-O robô funciona em passos de tempo (*ticks*). Ele começa no estado `AVANCA`. A cada tick ele recebe a leitura `s` do sensor (`1` = borda branca, `0` = preto) e segue estas regras:
+O robô funciona em passos de tempo (*ticks*). Ele começa no estado `AVANCA`. A cada tick ele recebe a leitura `s` do sensor (`1` = viu a tawara branca, `0` = preto) e segue estas regras:
 
 1. Se está em `AVANCA` ou em `GIRA` e `s = 1`, passa para `RE`, com **3 ticks** de duração.
 2. Se está em `RE`, a leitura é ignorada (ele já está fugindo da borda).

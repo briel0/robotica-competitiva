@@ -4,7 +4,7 @@ sigla: RCX
 ordem: 2
 resumo: O maior evento de robótica "de arena" do país. Sumô, combate, seguidor de linha, futebol e muito mais, aberto a qualquer pessoa.
 publico: Universitários, equipes independentes e qualquer pessoa interessada, sem limite de idade.
-modalidades: ["Sumô", "Combate", "Seguidor de linha", "Trekking", "Futebol e hóquei", "ArtBot"]
+modalidades: ["Sumô", "Seguidor de linha", "Combate", "Trekking", "Hóquei", "Futebol", "Micromouse", "ArtBot"]
 cor: red
 site: https://robocoreexperience.com/
 ---
@@ -21,12 +21,15 @@ Qualquer pessoa pode inscrever um robô: equipes de universidades, de escolas t�
 
 | Modalidade | Como funciona |
 |---|---|
-| **Sumô** | Dois robôs num ringue redondo (o *dohyō*). Ganha quem empurra o outro para fora. Tem categorias por peso, como o **Mini Sumô** (até 500 g), o Mega Sumô (até 3 kg) e o Sumô LEGO, e versões **autônomas** e **controladas por rádio**. |
-| **Combate** | Robôs controlados à distância lutam numa arena fechada. As categorias vão de robôs de 150 g até 27 kg. |
-| **Seguidor de linha** | O robô percorre uma pista marcada por uma linha no menor tempo possível, sozinho. |
-| **Trekking** | O robô autônomo precisa achar marcos espalhados num campo aberto, desviando de obstáculos. |
-| **Futebol e hóquei** | Times de robôs disputam partidas. |
+| **Sumô** | Dois robôs num ringue redondo, o *dohyō*. Ganha o ponto (*yuko*) quem faz o outro tocar fora do ringue. A partida tem 3 rounds de 1 minuto, e vence quem fizer 2 pontos primeiro. Há três classes: **Mega Sumô** (até 3 kg, 20 × 20 cm, dohyō de 154 cm), **Mini Sumô** (até 500 g, 10 × 10 cm, dohyō de 77 cm) e **Sumô LEGO** (até 1 kg, só peças LEGO, dohyō de 77 cm). Mega e Mini têm versão **autônoma** e **rádio-controlada**; o LEGO é só autônomo. |
+| **Seguidor de linha** | A pista é uma manta preta com uma **linha branca de 19 mm**, de até 60 m (Pro) ou 20 m (Junior). O robô autônomo sai da partida, completa o percurso e precisa **parar sozinho** na chegada. Vence a volta válida mais rápida. No **Perseguidor de Linha**, dois robôs correm na mesma pista, e ganha quem alcançar o outro. |
+| **Combate** | Robôs controlados à distância lutam numa arena fechada. As classes vão de 150 g (Fairyweight) a 27,2 kg (Lightweight). |
+| **Trekking** | Num campo aberto com obstáculos, o robô autônomo parte do marco 1 e precisa chegar, em ordem, aos marcos 2, 3 e 4 (chapas amarelas de 1 × 1 m), acendendo uma luz em cada um. |
+| **Hóquei e futebol** | Times de robôs disputam partidas. O futebol tem uma versão só em simulação. |
+| **Micromouse** | Um robô pequeno e autônomo precisa achar o caminho até o centro de um labirinto. |
 | **ArtBot** | Robôs feitos para criar ou apresentar arte. |
+
+Algumas categorias têm versão **Junior**, só para menores de 18 anos que não estejam no ensino superior. Nelas, o robô precisa ser construído e programado pelos próprios estudantes.
 
 ## Etapas
 
@@ -35,8 +38,8 @@ Cada categoria é disputada em **eventos** ao longo do ano (algumas edições ac
 ## Inscrição e custos
 
 - A inscrição é feita **por robô**, no site de eventos da RoboCore, e é **paga**. O valor muda por categoria e por edição: **confira no site oficial**.
-- Antes de competir, leia o **regulamento da categoria**: ele define peso, tamanho e o que é proibido.
+- Antes de competir, leia o **regulamento da categoria**, que está no site de eventos da RoboCore. Ele define peso, tamanho e o que é proibido. Os detalhes desta ficha seguem as regras usadas na RCX 2026 (Sumô v3.1, de 11/08/2025; Seguidor de Linha, de 03/09/2024).
 
 ## Dica de quem compete
 
-O **Mini Sumô autônomo** é a categoria mais barata e mais didática para começar: um robô pequeno, com dois motores, sensores de distância e um sensor de linha embaixo. Os exercícios [A](../../pratique/a-largada/), [C](../../pratique/c-borda-do-dohyo/) e [D](../../pratique/d-mira/) são partes reais do código de um robô de sumô.
+O **Mini Sumô autônomo** é a categoria mais barata e mais didática para começar: um robô de até 10 × 10 cm, com dois motores, sensores de distância, um sensor de linha embaixo e um **módulo de início**, o receptor do controle do juiz. Os exercícios [A](../../pratique/a-modulo-de-inicio/), [C](../../pratique/c-borda-do-dohyo/) e [D](../../pratique/d-mira/) são partes reais do código de um robô de sumô, e o [B](../../pratique/b-seguidor-de-linha/) é a base de um seguidor de linha.

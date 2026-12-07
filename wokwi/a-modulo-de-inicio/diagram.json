@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "author": "Robótica Competitiva",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "t1", "top": 270, "left": 0, "attrs": { "color": "yellow", "label": "1 Pronto" } },
+    { "type": "wokwi-pushbutton", "id": "t2", "top": 270, "left": 100, "attrs": { "color": "green", "label": "2 Start" } },
+    { "type": "wokwi-pushbutton", "id": "t3", "top": 270, "left": 200, "attrs": { "color": "red", "label": "3 Stop" } },
+    { "type": "wokwi-led", "id": "lpronto", "top": -110, "left": 120, "attrs": { "color": "yellow", "label": "PRONTO" } },
+    { "type": "wokwi-led", "id": "lluta", "top": -110, "left": 180, "attrs": { "color": "green", "label": "LUTA" } },
+    { "type": "wokwi-led", "id": "lparado", "top": -110, "left": 240, "attrs": { "color": "red", "label": "PARADO" } }
+  ],
+  "connections": [
+    [ "t1:1.l", "uno:2", "yellow", [] ], [ "t1:2.l", "uno:GND.2", "black", [] ],
+    [ "t2:1.l", "uno:3", "green", [] ], [ "t2:2.l", "uno:GND.2", "black", [] ],
+    [ "t3:1.l", "uno:4", "red", [] ], [ "t3:2.l", "uno:GND.2", "black", [] ],
+    [ "lpronto:A", "uno:10", "yellow", [] ], [ "lpronto:C", "uno:GND.1", "black", [] ],
+    [ "lluta:A", "uno:11", "green", [] ], [ "lluta:C", "uno:GND.1", "black", [] ],
+    [ "lparado:A", "uno:12", "red", [] ], [ "lparado:C", "uno:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}

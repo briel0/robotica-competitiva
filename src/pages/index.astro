@@ -11,8 +11,8 @@ const exercicios = (await getCollection('exercicios')).sort((a, b) => a.data.let
 const corCard = { green: '', red: 'red', blue: 'blue', grass: 'grass' } as const;
 
 const modalidades = [
-  { tipo: 'sumo', nome: 'Sumô', onde: 'RCX', texto: 'Dois robôs num ringue redondo. Ganha quem empurra o outro para fora. Tem versão autônoma e controlada, de 500 g a 3 kg.' },
-  { tipo: 'linha', nome: 'Seguidor de linha', onde: 'RCX', texto: 'O robô percorre sozinho uma pista desenhada no chão, no menor tempo possível. Sensores embaixo dele "enxergam" a linha.' },
+  { tipo: 'sumo', nome: 'Sumô', onde: 'RCX', texto: 'Dois robôs num ringue redondo, o dohyō. Ganha o ponto quem faz o outro tocar fora dele. Classes de 500 g (ringue de 77 cm) a 3 kg (ringue de 154 cm).' },
+  { tipo: 'linha', nome: 'Seguidor de linha', onde: 'RCX', texto: 'Uma linha branca de 19 mm numa pista preta. O robô completa o percurso sozinho e para na chegada: vence a volta mais rápida.' },
   { tipo: 'resgate', nome: 'Resgate', onde: 'OBR · RoboCup', texto: 'Seguir a linha, desviar de obstáculos, subir rampas e, no fim, levar as "vítimas" para a área segura. Tudo sem controle remoto.' },
   { tipo: 'futebol', nome: 'Futebol de robôs', onde: 'RoboCup · RCX', texto: 'Times de robôs autônomos jogam partidas. Exige visão computacional, estratégia e muita programação.' },
   { tipo: 'combate', nome: 'Combate', onde: 'RCX', texto: 'Robôs controlados à distância lutam numa arena fechada, com armas giratórias, rampas e garras.' },
@@ -24,7 +24,7 @@ const passos = [
   { t: 'Forme a equipe', d: 'De 2 a 4 pessoas é o ideal. Misture quem gosta de programar, de montar e de organizar. Na escola, toda equipe precisa de um professor responsável.' },
   { t: 'Leia o regulamento antes de comprar qualquer peça', d: 'Ele diz o tamanho, o peso e o que é proibido. É o documento mais importante da competição, e muita equipe perde pontos por não ler.' },
   { t: 'Escolha o material', d: 'Kit educacional (LEGO) é mais simples e caro. Arduino com sensores e motores é mais barato e ensina mais eletrônica. Dá para testar tudo de graça em simuladores antes de comprar.' },
-  { t: 'Treine numa réplica da arena', d: 'Um ringue de sumô cabe num MDF pintado; uma pista de seguidor, numa cartolina com fita isolante. Teste, anote o que deu errado e ajuste.' },
+  { t: 'Treine numa réplica da arena', d: 'Um dohyō de Mini Sumô (77 cm) cabe num MDF pintado de preto com a borda branca; uma pista de seguidor, numa cartolina ou EVA preto com fita branca de 19 mm. Teste, anote o que deu errado e ajuste.' },
   { t: 'Inscreva-se e vá', d: 'Fique de olho nos prazos (a OBR fecha as inscrições da prática no começo do ano letivo). Na primeira competição, o objetivo é aprender, não ganhar.' },
 ];
 
@@ -35,7 +35,9 @@ const glossario = [
   ['Sensor de distância', 'Mede a que distância está um objeto, com infravermelho, ultrassom ou laser. No sumô, serve para achar o adversário.'],
   ['Ponte H', 'Circuito que permite ao Arduino controlar a velocidade e o sentido de um motor.'],
   ['PWM', 'Jeito de "fingir" uma tensão intermediária ligando e desligando muito rápido. É como se controla a força do motor (o analogWrite, de 0 a 255).'],
-  ['Dohyō', 'O ringue redondo do sumô: preto, com uma borda branca.'],
+  ['Dohyō', 'O ringue redondo do sumô: preto, com uma linha branca na borda (a tawara). Tem 77 cm no Mini Sumô e 154 cm no Mega Sumô.'],
+  ['Yuko', 'O ponto do sumô. Vence a partida quem fizer 2 yukos nos 3 rounds de 1 minuto.'],
+  ['Módulo de início', 'Receptor infravermelho que liga e para o robô autônomo pelo controle do juiz. É obrigatório no Mini e no Mega Sumô autônomos e no Perseguidor de Linha.'],
   ['Regulamento', 'O documento com as regras da competição. Cada categoria tem o seu.'],
   ['Chassi', 'A estrutura do robô, onde vão motores, placas e bateria.'],
   ['LiPo', 'Tipo de bateria leve e potente, comum em robôs. Exige cuidado ao carregar.'],

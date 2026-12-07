@@ -77,9 +77,10 @@ const wokwi = `https://wokwi.com/projects/${e.data.wokwi}`;
   .prose :global(pre) { margin: 0; padding: 10px 12px; }
   .prose :global(td) { vertical-align: top; }
 
-  .sim { margin: 48px 0 72px; }
+  /* o simulador sai da coluna e ocupa a tela toda, para o código caber sem rolagem horizontal */
+  .sim { margin: 48px 0 72px; width: min(100vw - 32px, 1600px); position: relative; left: 50%; transform: translateX(-50%); }
   .sim-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border: 1px solid var(--line); border-bottom: 0; background: var(--sunk); font: 600 14px var(--f-mono); }
-  .sim iframe { display: block; width: 100%; height: min(780px, 85vh); border: 1px solid var(--line); background: #1e1e1e; }
+  .sim iframe { display: block; width: 100%; height: min(820px, 88vh); border: 1px solid var(--line); background: #1e1e1e; }
   @media (max-width: 700px) { .sim iframe { height: 640px; } }
   .small { font-size: 14px; margin-top: 10px; }
 </style>

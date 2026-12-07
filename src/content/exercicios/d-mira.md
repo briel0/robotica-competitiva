@@ -10,7 +10,7 @@ wokwi: "482728174631016449"
 
 ## Contexto
 
-Um robô de sumô autônomo procura o adversário com **sensores de distância** espalhados na frente. Com 5 sensores, ele sabe se o inimigo está à esquerda, à frente ou à direita, e a que distância.
+Um robô de sumô autônomo procura o adversário com **sensores de distância** espalhados na frente. No Mini Sumô da RoboCore, o dohyō tem 77 cm de diâmetro, então o adversário nunca está a mais de 80 cm. Com 5 sensores, ele sabe se o inimigo está à esquerda, à frente ou à direita, e a que distância.
 
 Os sensores, da esquerda para a direita, apontam para **−60°, −30°, 0°, +30° e +60°**. Cada um mede a distância em centímetros, ou `0` se não vê nada.
 
@@ -43,4 +43,5 @@ Para cada leitura, uma linha com o comando.
 
 ## No robô de verdade
 
+O regulamento proíbe robôs que emitam luz para **atrapalhar** os sensores do adversário, mas sensores de distância comuns são permitidos. 
 Guarde os ângulos num vetor (`int angulo[5] = {-60, -30, 0, 30, 60};`) e percorra as leituras com um `for`. Assim, se o robô ganhar mais sensores, só o vetor muda. Junte com o exercício [C](../c-borda-do-dohyo/): a borda sempre tem prioridade sobre o ataque.
