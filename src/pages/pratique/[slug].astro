@@ -100,7 +100,15 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
           <p class="kicker" style="margin:0">{'{ simulador · arduino uno }'}</p>
           <a href={wokwi} target="_blank" rel="noopener">Abrir em tela cheia no Wokwi ↗</a>
         </div>
-        <iframe src={wokwi} title={`Simulador do exercício ${e.data.titulo}: circuito e código no Wokwi`} loading="lazy" allow="clipboard-write"></iframe>
+        <div class="sim-movel" hidden>
+          <p><b>No celular, o simulador fica melhor em tela cheia.</b> O Wokwi abre com abas separadas para o código e o circuito.{tipo === 'eletronica' ? ' Para ligar os fios com folga, um computador ajuda.' : ''}</p>
+          <div class="actions">
+            <a class="btn" href={wokwi} target="_blank" rel="noopener">Abrir o simulador ↗</a>
+            <button class="btn ghost" type="button" data-mostrar>Mostrar aqui mesmo assim</button>
+          </div>
+        </div>
+        <iframe data-src={wokwi} title={`Simulador do exercício ${e.data.titulo}: circuito e código no Wokwi`} loading="lazy" allow="clipboard-write"></iframe>
+        <noscript><p class="note">Ative o JavaScript ou <a href={wokwi}>abra o simulador no Wokwi</a>.</p></noscript>
         <p class="muted small">
           Simulação feita no <a href="https://wokwi.com">Wokwi</a>. Suas mudanças ficam só no seu navegador. Para guardar,
           abra em tela cheia e salve uma cópia com a sua conta.
@@ -112,6 +120,16 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
 </Base>
 
 <script>
+  // simulador: no computador, embutido; no celular, um cartão com "abrir em tela cheia" (o embed fica apertado demais)
+  for (const sim of document.querySelectorAll<HTMLElement>('.sim')) {
+    const ifr = sim.querySelector<HTMLIFrameElement>('iframe')!;
+    const cartao = sim.querySelector<HTMLElement>('.sim-movel')!;
+    const carregar = () => { ifr.src = ifr.dataset.src!; ifr.hidden = false; cartao.hidden = true; };
+    if (matchMedia('(max-width: 760px)').matches) {
+      ifr.hidden = true; cartao.hidden = false;
+      sim.querySelector('[data-mostrar]')!.addEventListener('click', () => { sim.classList.add('alto'); carregar(); });
+    } else carregar();
+  }
   // visor 3D: carrega o three.js quando o visor chega perto da tela
   for (const el of document.querySelectorAll<HTMLElement>('.visor')) {
     const io = new IntersectionObserver(async ([en]) => {
@@ -187,6 +205,11 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
   .sim { margin: 48px 0 72px; width: min(100vw - 32px, 1600px); position: relative; left: 50%; transform: translateX(-50%); }
   .sim-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border: 1px solid var(--line); border-bottom: 0; background: var(--sunk); font: 600 14px var(--f-mono); }
   .sim iframe { display: block; width: 100%; height: min(820px, 88vh); border: 1px solid var(--line); background: #1e1e1e; }
-  @media (max-width: 700px) { .sim iframe { height: 640px; } }
+  .sim iframe[hidden] { display: none; }
+  .sim.alto iframe { height: 88svh; }
+  @media (max-width: 760px) { .sim-head a { display: none; } }
+  .sim-movel { border: 1px solid var(--line); background: var(--surface); padding: 18px 16px; }
+  .sim-movel p { margin: 0; }
+  .sim-movel .actions { margin-top: 16px; }
   .small { font-size: 14px; margin-top: 10px; }
 </style>
