@@ -5,6 +5,7 @@ dificuldade: Intermediário
 conceitos: ["máquina de estados", "contadores"]
 modalidade: Sumô
 resumo: O ringue tem borda branca. Ao vê-la, o robô dá ré, gira e volta a avançar, sem cair do ringue.
+wokwi: "482728160459505665"
 ---
 
 ## Contexto

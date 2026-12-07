@@ -39,10 +39,10 @@ const exercicios = (await getCollection('exercicios')).sort((a, b) => a.data.let
     <section class="how">
       <h2>Como resolver</h2>
       <ol>
-        <li>Abra um projeto novo de Arduino Uno no <a href="https://wokwi.com/projects/new/arduino-uno">Wokwi</a> (grátis, roda no navegador, não precisa instalar nada).</li>
-        <li>Cole o código inicial que aparece em cada problema e escreva a sua solução no lugar indicado.</li>
-        <li>Rode a simulação e digite a entrada no <b>monitor serial</b>, uma linha por vez.</li>
-        <li>Compare a saída com o exemplo. Depois, invente casos difíceis: o que acontece no limite?</li>
+        <li>Cada problema tem um <b>simulador de Arduino embutido na página</b> (Wokwi), com o circuito montado e o código inicial pronto. Não precisa instalar nada.</li>
+        <li>Escreva a sua solução na função marcada com <code>TODO</code> e clique em ▶.</li>
+        <li><b>Modo maratona:</b> digite a entrada no monitor serial e compare a saída com o exemplo.</li>
+        <li><b>Modo robô:</b> mexa nos botões, chaves e potenciômetros e veja os LEDs reagirem à sua solução.</li>
       </ol>
       <p class="note">
         <strong>Formato de maratona.</strong> A entrada e a saída são texto puro pela porta serial, igual nas maratonas de

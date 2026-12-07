@@ -5,6 +5,7 @@ dificuldade: Iniciante
 conceitos: ["condicionais", "ordem dos testes"]
 modalidade: Seguidor de linha · Resgate (OBR)
 resumo: Três sensores olham o chão. A partir das leituras, decida se o robô vai para a esquerda, para a direita ou em frente.
+wokwi: "482728133286694913"
 ---
 
 ## Contexto

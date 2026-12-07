@@ -27,6 +27,7 @@ const exercicios = defineCollection({
     conceitos: z.array(z.string()),
     modalidade: z.string(),
     resumo: z.string(),
+    wokwi: z.string().regex(/^[0-9]+$/), // id do projeto salvo no Wokwi (código em wokwi/<slug>/)
   }),
 });
 

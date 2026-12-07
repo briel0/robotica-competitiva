@@ -5,6 +5,7 @@ dificuldade: Iniciante
 conceitos: ["contagem de tempo", "arredondamento para cima"]
 modalidade: Sumô
 resumo: Pelo regulamento do sumô, o robô só pode se mexer 5 segundos depois do sinal de largada. Mostre a contagem regressiva.
+wokwi: "482728095055603713"
 ---
 
 ## Contexto

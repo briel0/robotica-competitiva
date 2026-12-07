@@ -32,7 +32,7 @@ Ao implementar algo que dependa de uma decisão, relembre qual caminho foi escol
 | 5 | Marca | Só as **cores** da TamanduTech, sem o logo; a equipe é citada no rodapé. O site é do projeto de extensão, não da equipe | Usar o logo (pareceria site oficial da equipe) |
 | 6 | Imagens | Ilustrações em SVG próprias (sem risco de direitos/autorização). Fotos ficam no backlog | Fotos de banco de imagens |
 | 7 | Estrutura | Página principal com âncoras + páginas geradas por ficha e por exercício | 7 páginas separadas como na Tabela 2 (mais navegação, mesmo conteúdo) |
-| 8 | Exercícios | Formato maratona: entrada e saída em texto pela Serial, exemplos com resposta. Isso permite um juiz automático no futuro. Simulador: **Wokwi** (link para projeto novo) | Tinkercad (sem API para embutir/rodar); juiz automático agora (exige backend) |
+| 8 | Exercícios | Formato maratona: entrada e saída em texto pela Serial, exemplos com resposta. Isso permite um juiz automático no futuro. Simulador: **Wokwi embutido por iframe** em cada problema, com um projeto salvo por exercício (ids no frontmatter `wokwi`; fonte em `wokwi/<slug>/`). O código inicial tem dois modos com a mesma função do aluno: maratona (Serial) e robô (chaves/potenciômetros → LEDs) | Tinkercad (sem API para embutir/rodar); juiz automático agora (exige backend) |
 | 9 | Questionário | Google Forms criado por Apps Script (`scripts/criar-formulario.gs`), embutido por iframe na seção Avaliação, com link de reserva | Formulário próprio (exige backend) |
 | 10 | Dados voláteis | Datas e valores de inscrição não vão como fato: cada ficha manda conferir o site oficial e diz quando foi levantada (dez/2026) | Copiar valores do ano |
 
@@ -41,7 +41,7 @@ Ao implementar algo que dependa de uma decisão, relembre qual caminho foi escol
 - [ ] Rodar `scripts/criar-formulario.gs` e preencher `FORM_URL` em `src/config.ts`
 - [ ] Revisão de linguagem pela Isabela (público jovem), como diz o relatório
 - [ ] Fotos de robôs da TamanduTech (com autorização) no topo e nas modalidades
-- [ ] Salvar os 4 projetos no Wokwi e embutir a simulação em cada problema
+- [ ] Ao mudar `wokwi/<slug>/`, atualizar também o projeto salvo no Wokwi (conta do Gabriel), senão o embed fica desatualizado
 - [ ] Juiz automático (Wokwi CI ou compilar para x86 e comparar a saída)
 - [ ] Contador de acessos (o relatório cita): GoatCounter ou similar, sem cookies
 - [ ] Teste com 5–10 estudantes antes da divulgação (relatório, 3.3)

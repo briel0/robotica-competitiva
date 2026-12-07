@@ -5,6 +5,7 @@ dificuldade: Intermediário
 conceitos: ["vetores", "mínimo com desempate"]
 modalidade: Sumô
 resumo: Cinco sensores de distância apontam em ângulos diferentes. Escolha para onde virar e com que força atacar o adversário.
+wokwi: "482728174631016449"
 ---
 
 ## Contexto
