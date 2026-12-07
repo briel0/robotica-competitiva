@@ -37,7 +37,7 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
               <p>Medidas em milímetros. "Passante" quer dizer que o furo atravessa a peça inteira.</p>
               <Peca peca={e.data.peca} modo="desenho" />
               <div class="visor" data-peca={e.data.peca} aria-label="Modelo 3D da peça: arraste para girar"><Peca peca={e.data.peca} modo="gabarito" /></div>
-              <p class="muted dica">A mesma peça em 3D: arraste para girar · role (ou pince) para aproximar · botão direito para mover.</p>
+              <p class="muted dica">A mesma peça em 3D. Arraste para girar · Role (ou pince) para aproximar · Botão direito para mover.</p>
               <h2 id="conferir">Conferir</h2>
               <p>
                 Com a peça pronta, peça ao CAD o <b>volume</b>. No Onshape fica em <i>Mass properties</i> (ícone de balança, à direita).
@@ -53,7 +53,7 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
                 <p class="res" role="status" aria-live="polite"></p>
               </form>
               <details class="gab">
-                <summary>Desistir e ver a resposta</summary>
+                <summary>Ver resposta</summary>
                 <p class="muted">Volume esperado: <b>{volumeTxt} mm³</b>.</p>
               </details>
             </>
