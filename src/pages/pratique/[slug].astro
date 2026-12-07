@@ -36,6 +36,8 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
               <h2>Desenho</h2>
               <p>Medidas em milímetros. "Passante" quer dizer que o furo atravessa a peça inteira.</p>
               <Peca peca={e.data.peca} modo="desenho" />
+              <div class="visor" data-peca={e.data.peca} aria-label="Modelo 3D da peça: arraste para girar"><Peca peca={e.data.peca} modo="gabarito" /></div>
+              <p class="muted dica">A mesma peça em 3D: arraste para girar · role (ou pince) para aproximar · botão direito para mover.</p>
               <h2 id="conferir">Conferir</h2>
               <p>
                 Com a peça pronta, peça ao CAD o <b>volume</b>. No Onshape fica em <i>Mass properties</i> (ícone de balança, à direita).
@@ -51,9 +53,7 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
                 <p class="res" role="status" aria-live="polite"></p>
               </form>
               <details class="gab">
-                <summary>Ver a peça pronta em 3D</summary>
-                <div class="visor" data-peca={e.data.peca}><Peca peca={e.data.peca} modo="gabarito" /></div>
-                <p class="muted dica">Arraste para girar · role (ou pince) para aproximar · botão direito para mover.</p>
+                <summary>Desistir e ver a resposta</summary>
                 <p class="muted">Volume esperado: <b>{volumeTxt} mm³</b>.</p>
               </details>
             </>
@@ -112,23 +112,21 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
 </Base>
 
 <script>
-  // visor 3D: carrega o three.js só quando o aluno abre o gabarito
-  for (const d of document.querySelectorAll<HTMLDetailsElement>('details.gab')) {
-    const abrir = async () => {
-      const el = d.querySelector<HTMLElement>('.visor');
-      if (!d.open || !el || el.dataset.pronto) return;
-      el.dataset.pronto = '1';
+  // visor 3D: carrega o three.js quando o visor chega perto da tela
+  for (const el of document.querySelectorAll<HTMLElement>('.visor')) {
+    const io = new IntersectionObserver(async ([en]) => {
+      if (!en.isIntersecting) return;
+      io.disconnect();
       try {
         const { montarVisor } = await import('../../scripts/visor3d');
         montarVisor(el, el.dataset.peca as 'lamina' | 'suporte' | 'cubo');
       } catch { /* sem WebGL: fica a imagem isométrica */ }
-    };
-    d.addEventListener('toggle', abrir);
+    }, { rootMargin: '300px' });
+    io.observe(el);
   }
   for (const form of document.querySelectorAll<HTMLFormElement>('form.conf')) {
     const alvo = Number(form.dataset.volume);
     const res = form.querySelector<HTMLElement>('.res')!;
-    const gab = form.parentElement!.querySelector<HTMLDetailsElement>('details.gab');
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
       const bruto = String(new FormData(form).get('vol') ?? '').trim().replace(/\s|mm³|mm3/g, '');
@@ -141,7 +139,6 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
       if (Math.abs(erro) <= 0.001) {
         res.classList.add('ok');
         res.textContent = 'Certo! Sua peça bate com o desenho.';
-        if (gab) gab.open = true;
       } else if (Math.abs(v * 1000 - alvo) / alvo <= 0.005) {
         res.classList.add('quase');
         res.textContent = 'Parece que o valor está em cm³. Confira se o CAD está em milímetros e digite o volume em mm³.';
@@ -181,7 +178,7 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
   .gab { margin: 18px 0 0; }
   .gab summary { cursor: pointer; font: 600 14px var(--f-mono); color: var(--accent-soft); }
   .fim { height: 72px; }
-  .visor { position: relative; height: min(420px, 70vh); margin-top: 12px; background: var(--sunk); border: 1px solid var(--line); cursor: grab; touch-action: none; }
+  .visor { position: relative; height: min(420px, 70vh); margin-top: 16px; background: var(--sunk); border: 1px solid var(--line); cursor: grab; touch-action: none; }
   .visor:active { cursor: grabbing; }
   .visor :global(canvas) { display: block; width: 100%; height: 100%; }
   .visor :global(.peca) { margin: 0; border: 0; height: 100%; display: grid; place-items: center; }

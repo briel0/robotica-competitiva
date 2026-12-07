@@ -39,7 +39,7 @@ Ao implementar algo que dependa de uma decisão, relembre qual caminho foi escol
 | 12 | Código no Wokwi | Os sketches têm **no máximo 60 colunas** e o simulador ocupa a largura da tela, para o código caber sem rolagem horizontal no PC | Quebra de linha automática (o Wokwi não deixa configurar no embed) |
 | 13 | Trilhas do Pratique | Três trilhas: **programação** (A–D, função TODO + modo teste pela Serial), **eletrônica** (E–F, código pronto e peças soltas no Wokwi; o aluno liga os fios) e **mecânica** (G–I, desenho cotado, modelar em qualquer CAD) | Só Arduino; contas de física com resposta numérica |
 | 14 | Conferência da mecânica | O aluno digita o **volume** que o CAD mostra; tolerância de 0,1% (o CAD é exato; um furo a menos na lâmina muda 0,3%). Volumes calculados à mão e conferidos em node | Comparar a olho; tolerância de 1% (deixava passar peça sem furos) |
-| 15 | Gabarito 3D | Peças geradas em three.js (`src/scripts/visor3d.ts`) com as mesmas cotas de `Peca.astro`, carregadas só ao abrir o gabarito; sem WebGL fica a isométrica em SVG | Arquivos STL/GLB (mais um formato para manter) |
+| 15 | Gabarito 3D | Peças geradas em three.js (`src/scripts/visor3d.ts`) com as mesmas cotas de `Peca.astro`, **sempre visível logo abaixo do desenho técnico** (o Gabriel achou charmoso demais para esconder) e carregado só quando chega perto da tela; sem WebGL fica a isométrica em SVG. Só o volume esperado fica escondido ("Desistir e ver a resposta") | Arquivos STL/GLB (mais um formato para manter) |
 
 ## Backlog
 
