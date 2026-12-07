@@ -3,21 +3,148 @@
   "author": "Robótica Competitiva",
   "editor": "wokwi",
   "parts": [
-    { "type": "wokwi-arduino-uno", "id": "uno", "top": 0, "left": 0, "attrs": {} },
-    { "type": "wokwi-slide-switch", "id": "se", "top": 270, "left": 40, "attrs": { "label": "E" } },
-    { "type": "wokwi-slide-switch", "id": "sc", "top": 270, "left": 120, "attrs": { "label": "C" } },
-    { "type": "wokwi-slide-switch", "id": "sd", "top": 270, "left": 200, "attrs": { "label": "D" } },
-    { "type": "wokwi-led", "id": "lesq", "top": -110, "left": 120, "attrs": { "color": "yellow", "label": "ESQ" } },
-    { "type": "wokwi-led", "id": "lfrente", "top": -110, "left": 180, "attrs": { "color": "green", "label": "FRENTE" } },
-    { "type": "wokwi-led", "id": "ldir", "top": -110, "left": 240, "attrs": { "color": "yellow", "label": "DIR" } }
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "se",
+      "top": 30,
+      "left": -110,
+      "attrs": {
+        "label": "E"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sc",
+      "top": 100,
+      "left": -110,
+      "attrs": {
+        "label": "C"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sd",
+      "top": 170,
+      "left": -110,
+      "attrs": {
+        "label": "D"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "lesq",
+      "top": 20,
+      "left": 300,
+      "attrs": {
+        "color": "yellow",
+        "label": "ESQ"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "lfrente",
+      "top": 90,
+      "left": 300,
+      "attrs": {
+        "color": "green",
+        "label": "FRENTE"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ldir",
+      "top": 160,
+      "left": 300,
+      "attrs": {
+        "color": "yellow",
+        "label": "DIR"
+      }
+    }
   ],
   "connections": [
-    [ "se:2", "uno:2", "orange", [] ], [ "se:1", "uno:GND.2", "black", [] ],
-    [ "sc:2", "uno:3", "orange", [] ], [ "sc:1", "uno:GND.2", "black", [] ],
-    [ "sd:2", "uno:4", "orange", [] ], [ "sd:1", "uno:GND.2", "black", [] ],
-    [ "lesq:A", "uno:10", "yellow", [] ], [ "lesq:C", "uno:GND.1", "black", [] ],
-    [ "lfrente:A", "uno:11", "green", [] ], [ "lfrente:C", "uno:GND.1", "black", [] ],
-    [ "ldir:A", "uno:12", "yellow", [] ], [ "ldir:C", "uno:GND.1", "black", [] ]
+    [
+      "se:2",
+      "uno:2",
+      "orange",
+      []
+    ],
+    [
+      "se:1",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "sc:2",
+      "uno:3",
+      "orange",
+      []
+    ],
+    [
+      "sc:1",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "sd:2",
+      "uno:4",
+      "orange",
+      []
+    ],
+    [
+      "sd:1",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "lesq:A",
+      "uno:10",
+      "yellow",
+      []
+    ],
+    [
+      "lesq:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "lfrente:A",
+      "uno:11",
+      "green",
+      []
+    ],
+    [
+      "lfrente:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "ldir:A",
+      "uno:12",
+      "yellow",
+      []
+    ],
+    [
+      "ldir:C",
+      "uno:GND.1",
+      "black",
+      []
+    ]
   ],
-  "dependencies": {}
+  "dependencies": {},
+  "serialMonitor": {
+    "display": "always",
+    "newline": "lf"
+  }
 }

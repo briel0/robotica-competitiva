@@ -2,7 +2,7 @@
 // Robótica Competitiva · regra: RoboCore Seguidor
 //
 // Escreva a função decidir(). Ela é usada de 2 jeitos:
-// MARATONA: digite a entrada no monitor serial.
+// TESTE: digite a entrada do exemplo no monitor serial.
 // ROBÔ: as 3 chaves são os sensores (esquerda,
 //   centro, direita). Chave para a esquerda =
 //   sensor vendo a LINHA BRANCA (1).
@@ -32,6 +32,8 @@ void acender(bool esq, bool frente, bool dir) {
 void setup() {
   Serial.begin(9600);
   Serial.setTimeout(60000);
+  Serial.println("Modo TESTE: digite a entrada do");
+  Serial.println("exemplo, uma linha por vez.");
   for (int i = 0; i < 3; i++) {
     pinMode(SENSOR[i], INPUT_PULLUP);
   }
@@ -41,7 +43,7 @@ void setup() {
 }
 
 void loop() {
-  if (Serial.available()) {          // maratona
+  if (Serial.available()) {          // teste   
     long n = lerInt();
     for (long i = 0; i < n; i++) {
       int e = lerInt(), c = lerInt();

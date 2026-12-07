@@ -4,9 +4,10 @@
 // Escreva a função passo(). Ela recebe a leitura de
 // um tick e devolve o estado. Use variáveis globais
 // (ou static) para lembrar o estado entre chamadas.
-// MARATONA: digite a entrada no monitor serial.
+// TESTE: digite a entrada do exemplo no monitor serial.
 // ROBÔ: a chave é o sensor de borda (para a
-//   esquerda = viu a tawara BRANCA, s = 1).
+//   direita = viu a tawara BRANCA, s = 1).
+//   Mexeu na chave? Reinicie antes de testar.
 //   1 tick a cada 0,5 s.
 
 String passo(int s) {
@@ -28,6 +29,8 @@ long lerInt() {
 void setup() {
   Serial.begin(9600);
   Serial.setTimeout(60000);
+  Serial.println("Modo TESTE: digite a entrada do");
+  Serial.println("exemplo, uma linha por vez.");
   pinMode(SENSOR, INPUT_PULLUP);
   pinMode(LED_AVANCA, OUTPUT);
   pinMode(LED_RE, OUTPUT);
@@ -35,7 +38,7 @@ void setup() {
 }
 
 void loop() {
-  if (Serial.available()) {          // maratona
+  if (Serial.available()) {          // teste   
     long n = lerInt();
     for (long i = 0; i < n; i++) {
       Serial.println(passo(lerInt()));

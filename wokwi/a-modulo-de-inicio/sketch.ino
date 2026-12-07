@@ -2,7 +2,7 @@
 // Robótica Competitiva · regra: RoboCore Sumô v3.1
 //
 // Escreva a função receber(). Ela é usada de 2 jeitos:
-// MARATONA: digite a entrada no monitor serial.
+// TESTE: digite a entrada do exemplo no monitor serial.
 // ROBÔ: os 3 botões são as teclas do controle do
 //   juiz (1 Pronto, 2 Start, 3 Stop). O botão
 //   RESET do Arduino é "desligar e religar".
@@ -33,6 +33,8 @@ void mostrar(String e) {
 void setup() {
   Serial.begin(9600);
   Serial.setTimeout(60000);
+  Serial.println("Modo TESTE: digite a entrada do");
+  Serial.println("exemplo, uma linha por vez.");
   for (int i = 0; i < 3; i++) {
     pinMode(BOTAO[i], INPUT_PULLUP);
   }
@@ -42,7 +44,7 @@ void setup() {
 }
 
 void loop() {
-  if (Serial.available()) {          // maratona
+  if (Serial.available()) {          // teste   
     long n = lerInt();
     for (long i = 0; i < n; i++) {
       Serial.println(receber(lerInt()));

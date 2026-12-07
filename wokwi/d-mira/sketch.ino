@@ -4,7 +4,7 @@
 // Escreva a função mira(). d[0..4] são as distâncias
 // (cm) dos sensores em -60, -30, 0, +30 e +60 graus;
 // 0 = não vê nada.
-// MARATONA: digite a entrada no monitor serial.
+// TESTE: digite a entrada do exemplo no monitor serial.
 // ROBÔ: os 5 potenciômetros são os sensores (todo
 //   para a esquerda = 0). O brilho dos LEDs é a
 //   força do motor.
@@ -28,6 +28,8 @@ long lerInt() {
 void setup() {
   Serial.begin(9600);
   Serial.setTimeout(60000);
+  Serial.println("Modo TESTE: digite a entrada do");
+  Serial.println("exemplo, uma linha por vez.");
   pinMode(LED_ESQ, OUTPUT);
   pinMode(LED_FRENTE, OUTPUT);
   pinMode(LED_DIR, OUTPUT);
@@ -35,7 +37,7 @@ void setup() {
 
 void loop() {
   int d[5];
-  if (Serial.available()) {          // maratona
+  if (Serial.available()) {          // teste   
     long n = lerInt();
     for (long i = 0; i < n; i++) {
       for (int k = 0; k < 5; k++) d[k] = lerInt();
