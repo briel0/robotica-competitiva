@@ -40,7 +40,7 @@ Ao implementar algo que dependa de uma decisão, relembre qual caminho foi escol
 
 ## Backlog
 
-- [ ] Rodar `scripts/criar-formulario.gs` e preencher `FORM_URL` em `src/config.ts`
+- [x] Questionário criado em 07/12/2026 (conta pessoal do Gabriel, projeto "Projeto sem título" no Apps Script) e embutido
 - [ ] Revisão de linguagem pela Isabela (público jovem), como diz o relatório
 - [ ] Fotos de robôs da TamanduTech (com autorização) no topo e nas modalidades
 - [ ] Ao mudar `wokwi/<slug>/`, atualizar também o projeto salvo no Wokwi (conta do Gabriel), senão o embed fica desatualizado
