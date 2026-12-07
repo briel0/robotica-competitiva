@@ -66,7 +66,7 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
           {tipo === 'programacao' && (
             <ol>
               <li>No <a href="#simulador">simulador</a>, escreva a função marcada com <code>TODO</code>. O resto do código já está pronto.</li>
-              <li>Clique em ▶ para rodar.</li>
+              <li>Clique em ▶ para rodar.{!e.data.robo && <> O <b>juiz</b> testa sua função em vários casos e diz <code>ACEITO</code> ou onde errou.</>}</li>
               <li><b>Modo teste:</b> digite a entrada do exemplo no monitor serial (embaixo do circuito) e compare a saída.</li>
               {e.data.robo && <li><b>Modo robô:</b> mexa nos botões, chaves e potenciômetros do circuito e veja os LEDs reagirem à sua função.</li>}
             </ol>

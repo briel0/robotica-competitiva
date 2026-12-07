@@ -176,7 +176,7 @@ if (peca === 'cubo' && modo === 'gabarito') {
     </div>
   )}
   <svg viewBox={vb} role="img" aria-label={alt}><Fragment set:html={svg} /></svg>
-  {modo === 'desenho' && <figcaption class="ajuda">Arraste as cotas e as notas · Clique no desenho para dar zoom com a roda do mouse · Arraste o fundo para mover · Clique duas vezes no fundo para enquadrar</figcaption>}
+  {modo === 'desenho' && <figcaption class="ajuda">Arraste as cotas e as notas · Clique no desenho e use a roda do mouse (ou pince) para zoom · Arraste o fundo para mover · Clique duas vezes no fundo para enquadrar</figcaption>}
 </figure>
 
 <script>
@@ -210,20 +210,40 @@ if (peca === 'cubo' && modo === 'gabarito') {
       | { tipo: 'nota'; el: SVGTextElement; x0: number; y0: number; dx: number; dy: number }
       | { tipo: 'fundo'; x0: number; y0: number; vb0: number[] };
     let arrasto: Arrasto | null = null;
+    // dedos na tela: com dois, vira pinça (zoom em volta do ponto entre os dedos)
+    const dedos = new Map<number, { x: number; y: number }>();
+    let pinca: { d0: number; vb0: number[]; m: DOMPoint } | null = null;
+    const distancia = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
 
     svg.addEventListener('pointerdown', (ev) => {
       fig.classList.add('ativo');
+      dedos.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      try { svg.setPointerCapture(ev.pointerId); } catch { /* evento sintético */ }
+      ev.preventDefault();
+      if (dedos.size === 2) {
+        const [a, b] = [...dedos.values()];
+        pinca = { d0: distancia(), vb0: [...vb], m: ponto({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 }) };
+        arrasto = null;
+        return;
+      }
+      if (dedos.size > 2) return;
       const alvo = ev.target as Element;
       const g = alvo.closest('.cota'), n = alvo.closest('.nota') as SVGTextElement | null;
       const p = ponto(ev);
       if (g) arrasto = { tipo: 'cota', item: cotas.find((c) => c.g === g)! };
       else if (n) arrasto = { tipo: 'nota', el: n, x0: p.x, y0: p.y, dx: Number(n.dataset.dx ?? 0), dy: Number(n.dataset.dy ?? 0) };
       else arrasto = { tipo: 'fundo', x0: ev.clientX, y0: ev.clientY, vb0: [...vb] };
-      try { svg.setPointerCapture(ev.pointerId); } catch { /* evento sintético */ }
       fig.classList.toggle('movendo', arrasto.tipo === 'fundo');
-      ev.preventDefault();
     });
     svg.addEventListener('pointermove', (ev) => {
+      if (dedos.has(ev.pointerId)) dedos.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pinca && dedos.size >= 2) {
+        const w = Math.min(Math.max(pinca.vb0[2] * pinca.d0 / distancia(), orig[2] / 8), orig[2] * 2);
+        const s = w / pinca.vb0[2], m = pinca.m;
+        vb = [m.x - (m.x - pinca.vb0[0]) * s, m.y - (m.y - pinca.vb0[1]) * s, pinca.vb0[2] * s, pinca.vb0[3] * s];
+        aplicarVB();
+        return;
+      }
       if (!arrasto) return;
       if (arrasto.tipo === 'fundo') {
         const esc = vb[2] / svg.getBoundingClientRect().width;
@@ -247,7 +267,12 @@ if (peca === 'cubo' && modo === 'gabarito') {
       c.t = Math.min(Math.max(ao, lo - 25), hi + 25);
       g.innerHTML = desenharCota(c);
     });
-    const soltar = () => { arrasto = null; fig.classList.remove('movendo'); };
+    const soltar = (ev: PointerEvent) => {
+      dedos.delete(ev.pointerId);
+      if (dedos.size < 2) pinca = null;
+      arrasto = null; // depois da pinça, o dedo que sobrou não arrasta (evita o pulo)
+      fig.classList.remove('movendo');
+    };
     svg.addEventListener('pointerup', soltar);
     svg.addEventListener('pointercancel', soltar);
     svg.addEventListener('dblclick', (ev) => { if (!(ev.target as Element).closest('.cota, .nota')) { vb = [...orig]; aplicarVB(); } });
@@ -300,7 +325,7 @@ if (peca === 'cubo' && modo === 'gabarito') {
 
   /* desenho interativo */
   .desenho { padding: 0; overflow: hidden; }
-  .desenho svg { padding: 14px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .desenho svg { padding: 14px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
   .desenho.movendo svg { cursor: grabbing; }
   .desenho.ativo { border-color: var(--accent); }
   .peca :global(.cota), .peca :global(.nota) { cursor: move; touch-action: none; }
