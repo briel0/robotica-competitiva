@@ -22,7 +22,7 @@ const competicoes = defineCollection({
 const exercicios = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/exercicios' }),
   schema: z.object({
-    letra: z.string().length(1),
+    letra: z.string().length(1), // só ordena os exercícios; não aparece no site
     titulo: z.string(),
     dificuldade: z.enum(['Iniciante', 'Intermediário']),
     conceitos: z.array(z.string()),

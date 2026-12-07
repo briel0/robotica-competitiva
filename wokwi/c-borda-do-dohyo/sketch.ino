@@ -1,4 +1,4 @@
-// C · Borda do dohyō
+// Borda do dohyō
 // Robótica Competitiva · regra: RoboCore Sumô v3.1
 //
 // Escreva a função passo(). Ela recebe a leitura de

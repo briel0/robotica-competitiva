@@ -42,4 +42,4 @@ A prova teórica tem fase única na escola e premia com medalhas.
 
 ## Dica de quem compete
 
-Comece pela **prova teórica**: ela não exige material e mostra para a escola que há interesse. No ano seguinte, a mesma turma pode montar uma equipe de Resgate. A lógica de seguir a linha é a mesma do exercício [B · Seguidor de linha](../../pratique/b-seguidor-de-linha/). Só muda a cor: na OBR a linha é preta num chão branco, e no seguidor da RoboCore é branca numa pista preta.
+Comece pela **prova teórica**: ela não exige material e mostra para a escola que há interesse. No ano seguinte, a mesma turma pode montar uma equipe de Resgate. A lógica de seguir a linha é a mesma do exercício [Seguidor de linha](../../pratique/b-seguidor-de-linha/). Só muda a cor: na OBR a linha é preta num chão branco, e no seguidor da RoboCore é branca numa pista preta.

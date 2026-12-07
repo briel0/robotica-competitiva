@@ -1,4 +1,4 @@
-// D · Mira
+// Mira
 // Robótica Competitiva · regra: RoboCore Sumô v3.1
 //
 // Escreva a função mira(). d[0..4] são as distâncias

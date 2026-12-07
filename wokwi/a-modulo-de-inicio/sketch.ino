@@ -1,4 +1,4 @@
-// A · Módulo de início
+// Módulo de início
 // Robótica Competitiva · regra: RoboCore Sumô v3.1
 //
 // Escreva a função receber(). Ela é usada de 2 jeitos:

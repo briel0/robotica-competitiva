@@ -1,4 +1,4 @@
-// B · Seguidor de linha
+// Seguidor de linha
 // Robótica Competitiva · regra: RoboCore Seguidor
 //
 // Escreva a função decidir(). Ela é usada de 2 jeitos:

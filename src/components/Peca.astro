@@ -1,4 +1,5 @@
 ---
+import { cotaSvg } from '../scripts/cotas';
 // Desenho técnico cotado (modo "desenho") e vista isométrica do gabarito (modo "gabarito")
 // das peças dos problemas de mecânica. Todas as medidas em mm.
 interface Props { peca: 'lamina' | 'suporte' | 'cubo'; modo: 'desenho' | 'gabarito' }
@@ -8,21 +9,12 @@ const f = (n: number) => +n.toFixed(2);
 const num = (n: number) => String(n).replace('.', ',');
 
 // ---------- cotas ----------
-// cota horizontal entre x1 e x2, linha em y, extensões a partir de yRef
-function cotaH(x1: number, x2: number, y: number, yRef: number, txt: string) {
-  const s = y < yRef ? -1 : 1;
-  return `<g class="cota"><path d="M${x1} ${yRef + s}V${y + s * 1.5}M${x2} ${yRef + s}V${y + s * 1.5}M${x1} ${y}H${x2}"/>` +
-    `<path class="seta" d="M${x1} ${y}l2.2 -.9v1.8zM${x2} ${y}l-2.2 -.9v1.8z"/>` +
-    `<text x="${f((x1 + x2) / 2)}" y="${y - 1.2}" text-anchor="middle">${txt}</text></g>`;
-}
-function cotaV(y1: number, y2: number, x: number, xRef: number, txt: string) {
-  const s = x < xRef ? -1 : 1;
-  const tx = x + s * 1.4;
-  return `<g class="cota"><path d="M${xRef + s} ${y1}H${x + s * 1.5}M${xRef + s} ${y2}H${x + s * 1.5}M${x} ${y1}V${y2}"/>` +
-    `<path class="seta" d="M${x} ${y1}l-.9 2.2h1.8zM${x} ${y2}l-.9 -2.2h1.8z"/>` +
-    `<text x="${f(tx)}" y="${f((y1 + y2) / 2 + 1.2)}" text-anchor="${s < 0 ? 'end' : 'start'}">${txt}</text></g>`;
-}
-const nota = (x: number, y: number, txt: string, anchor = 'start') => `<text class="nota" x="${x}" y="${y}" text-anchor="${anchor}">${txt}</text>`;
+// cota horizontal entre x1 e x2, linha em y, extensões a partir de yRef (arrastável: ver src/scripts/cotas.ts)
+const cotaH = (x1: number, x2: number, y: number, yRef: number, txt: string) => cotaSvg({ tipo: "h", a: x1, b: x2, p: y, ref: yRef, txt });
+const cotaV = (y1: number, y2: number, x: number, xRef: number, txt: string) => cotaSvg({ tipo: "v", a: y1, b: y2, p: x, ref: xRef, txt });
+// nota de uma ou mais linhas (separadas por "|"), arrastável como um bloco só
+const nota = (x: number, y: number, txt: string, anchor = 'start') =>
+  `<text class="nota" x="${x}" y="${y}" text-anchor="${anchor}">${txt.split('|').map((l, i) => `<tspan x="${x}" dy="${i ? 5 : 0}">${l}</tspan>`).join('')}</text>`;
 const titulo = (x: number, y: number, txt: string) => `<text class="vista" x="${x}" y="${y}">${txt}</text>`;
 const circ = (cx: number, cy: number, r: number, cls = 'aresta') => `<circle class="${cls}" cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}"/>`;
 const eixo = (x1: number, y1: number, x2: number, y2: number) => `<path class="eixo" d="M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}"/>`;
@@ -137,10 +129,8 @@ if (peca === 'cubo' && modo === 'desenho') {
   svg += `<path class="aresta" d="M${dPts(cx, cy, k).map((p) => p.map(f).join(' ')).join('L')}Z"/>`;
   svg += cruz(cx, cy, 12 * k);
   svg += cotaH(cx - 12 * k, cx + 12 * k, cy - 12 * k - 8, cy - 12 * k, 'Ø24');
-  svg += nota(cx + 8.5 * k + 5, cy - 8.5 * k - 2, '4× Ø2,2 passante');
-  svg += nota(cx + 8.5 * k + 5, cy - 8.5 * k + 3, 'em círculo de Ø17');
-  svg += nota(cx - 12 * k, cy + 12 * k + 9, 'corpo Ø10 · furo em D: Ø3,');
-  svg += nota(cx - 12 * k, cy + 12 * k + 14, 'lado plano a 2,5 da borda oposta');
+  svg += nota(cx + 8.5 * k + 5, cy - 8.5 * k - 2, '4× Ø2,2 passante|em círculo de Ø17');
+  svg += nota(cx - 12 * k, cy + 12 * k + 9, 'corpo Ø10 · furo em D: Ø3,|lado plano a 2,5 da borda oposta');
   const SX = 150, base = 100; // vista lateral, em corte nada: arestas ocultas tracejadas
   svg += titulo(SX - 36, 10, 'VISTA LATERAL');
   svg += `<path class="aresta" d="M${SX - 12 * k} ${base}H${SX + 12 * k}V${base - 3 * k}H${SX + 5 * k}V${base - 12 * k}H${SX - 5 * k}V${base - 3 * k}H${SX - 12 * k}Z"/>`;
@@ -168,9 +158,111 @@ if (peca === 'cubo' && modo === 'gabarito') {
   svg += poli(d, 'furo', k, ox, oy);
 }
 ---
-<figure class={`peca ${modo}`}>
+<figure class={`peca ${modo}`} data-vb={vb}>
+  {modo === 'desenho' && (
+    <div class="barra" role="toolbar" aria-label="Ferramentas do desenho">
+      <button type="button" aria-pressed="true" data-camada="cota">Cotas</button>
+      <button type="button" aria-pressed="true" data-camada="eixo">Linhas de centro</button>
+      {svg.includes('class="oculta"') && <button type="button" aria-pressed="true" data-camada="oculta">Arestas ocultas</button>}
+      <span class="sep"></span>
+      <button type="button" data-zoom="0.8" aria-label="Aproximar">+</button>
+      <button type="button" data-zoom="1.25" aria-label="Afastar">−</button>
+      <button type="button" data-restaurar>Restaurar</button>
+    </div>
+  )}
   <svg viewBox={vb} role="img" aria-label={alt}><Fragment set:html={svg} /></svg>
+  {modo === 'desenho' && <figcaption class="ajuda">Arraste as cotas e as notas · Clique no desenho para dar zoom com a roda do mouse · Arraste o fundo para mover · Clique duas vezes no fundo para enquadrar</figcaption>}
 </figure>
+
+<script>
+  import { desenharCota, type Cota } from '../scripts/cotas';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('.peca.desenho')) {
+    const svg = fig.querySelector<SVGSVGElement>('svg')!;
+    const orig = fig.dataset.vb!.split(' ').map(Number);
+    let vb = [...orig];
+    const aplicarVB = () => svg.setAttribute('viewBox', vb.map((n) => +n.toFixed(3)).join(' '));
+    const ponto = (ev: { clientX: number; clientY: number }) => new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+    const zoom = (k: number, cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2) => {
+      const w = Math.min(Math.max(vb[2] * k, orig[2] / 8), orig[2] * 2);
+      const kk = w / vb[2];
+      vb = [cx - (cx - vb[0]) * kk, cy - (cy - vb[1]) * kk, vb[2] * kk, vb[3] * kk];
+      aplicarVB();
+    };
+
+    const cotas = [...svg.querySelectorAll<SVGGElement>('.cota')].map((g) => ({ g, ini: g.dataset.c!, c: JSON.parse(g.dataset.c!) as Cota }));
+    const notas = [...svg.querySelectorAll<SVGTextElement>('.nota')];
+
+    type Arrasto =
+      | { tipo: 'cota'; item: (typeof cotas)[number] }
+      | { tipo: 'nota'; el: SVGTextElement; x0: number; y0: number; dx: number; dy: number }
+      | { tipo: 'fundo'; x0: number; y0: number; vb0: number[] };
+    let arrasto: Arrasto | null = null;
+
+    svg.addEventListener('pointerdown', (ev) => {
+      fig.classList.add('ativo');
+      const alvo = ev.target as Element;
+      const g = alvo.closest('.cota'), n = alvo.closest('.nota') as SVGTextElement | null;
+      const p = ponto(ev);
+      if (g) arrasto = { tipo: 'cota', item: cotas.find((c) => c.g === g)! };
+      else if (n) arrasto = { tipo: 'nota', el: n, x0: p.x, y0: p.y, dx: Number(n.dataset.dx ?? 0), dy: Number(n.dataset.dy ?? 0) };
+      else arrasto = { tipo: 'fundo', x0: ev.clientX, y0: ev.clientY, vb0: [...vb] };
+      try { svg.setPointerCapture(ev.pointerId); } catch { /* evento sintético */ }
+      fig.classList.toggle('movendo', arrasto.tipo === 'fundo');
+      ev.preventDefault();
+    });
+    svg.addEventListener('pointermove', (ev) => {
+      if (!arrasto) return;
+      if (arrasto.tipo === 'fundo') {
+        const esc = vb[2] / svg.getBoundingClientRect().width;
+        vb[0] = arrasto.vb0[0] - (ev.clientX - arrasto.x0) * esc;
+        vb[1] = arrasto.vb0[1] - (ev.clientY - arrasto.y0) * esc;
+        aplicarVB();
+        return;
+      }
+      const p = ponto(ev);
+      if (arrasto.tipo === 'nota') {
+        const dx = arrasto.dx + p.x - arrasto.x0, dy = arrasto.dy + p.y - arrasto.y0;
+        arrasto.el.dataset.dx = String(dx); arrasto.el.dataset.dy = String(dy);
+        arrasto.el.setAttribute('transform', `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
+        return;
+      }
+      const { c, g } = arrasto.item;
+      const lo = Math.min(c.a, c.b), hi = Math.max(c.a, c.b);
+      const [ao, perp] = c.tipo === 'h' ? [p.x, p.y] : [p.y, p.x];
+      c.p = perp;
+      c.t = Math.min(Math.max(ao, lo - 25), hi + 25);
+      g.innerHTML = desenharCota(c);
+    });
+    const soltar = () => { arrasto = null; fig.classList.remove('movendo'); };
+    svg.addEventListener('pointerup', soltar);
+    svg.addEventListener('pointercancel', soltar);
+    svg.addEventListener('dblclick', (ev) => { if (!(ev.target as Element).closest('.cota, .nota')) { vb = [...orig]; aplicarVB(); } });
+    // a roda só dá zoom depois de clicar no desenho, para não atrapalhar a rolagem da página
+    svg.addEventListener('wheel', (ev) => {
+      if (!fig.classList.contains('ativo')) return;
+      ev.preventDefault();
+      const p = ponto(ev);
+      zoom(ev.deltaY > 0 ? 1.15 : 1 / 1.15, p.x, p.y);
+    }, { passive: false });
+    document.addEventListener('pointerdown', (ev) => { if (!fig.contains(ev.target as Node)) fig.classList.remove('ativo'); });
+
+    for (const b of fig.querySelectorAll<HTMLButtonElement>('[data-camada]')) {
+      b.addEventListener('click', () => {
+        const on = b.getAttribute('aria-pressed') !== 'true';
+        b.setAttribute('aria-pressed', String(on));
+        fig.classList.toggle(`sem-${b.dataset.camada}`, !on);
+      });
+    }
+    for (const b of fig.querySelectorAll<HTMLButtonElement>('[data-zoom]')) b.addEventListener('click', () => zoom(Number(b.dataset.zoom)));
+    fig.querySelector('[data-restaurar]')?.addEventListener('click', () => {
+      vb = [...orig]; aplicarVB();
+      for (const it of cotas) { it.c = JSON.parse(it.ini); it.g.innerHTML = desenharCota(it.c); }
+      for (const n of notas) { n.removeAttribute('transform'); delete n.dataset.dx; delete n.dataset.dy; }
+      for (const b of fig.querySelectorAll<HTMLButtonElement>('[data-camada]')) { b.setAttribute('aria-pressed', 'true'); fig.classList.remove(`sem-${b.dataset.camada}`); }
+    });
+  }
+</script>
 
 <style>
   .peca { margin: 1em 0 1.5em; background: var(--sunk); border: 1px solid var(--line); padding: 14px; }
@@ -189,4 +281,22 @@ if (peca === 'cubo' && modo === 'gabarito') {
   .peca :global(.f-frente) { fill: #009541; stroke: #062406; stroke-width: .3; }
   .peca :global(.f-lado) { fill: #127d12; stroke: #062406; stroke-width: .3; }
   .peca :global(.furo) { fill: #041a04; stroke: #062406; stroke-width: .2; }
+
+  /* desenho interativo */
+  .desenho { padding: 0; overflow: hidden; }
+  .desenho svg { padding: 14px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .desenho.movendo svg { cursor: grabbing; }
+  .desenho.ativo { border-color: var(--accent); }
+  .peca :global(.cota), .peca :global(.nota) { cursor: move; touch-action: none; }
+  .peca :global(.cota .alvo) { stroke: transparent; stroke-width: 4; pointer-events: stroke; }
+  .peca :global(.cota:hover path:not(.alvo)) { stroke: #fff; }
+  .peca :global(.cota:hover .seta), .peca :global(.cota:hover text), .peca :global(.nota:hover) { fill: #fff; }
+  .sem-cota :global(.cota), .sem-eixo :global(.eixo), .sem-oculta :global(.oculta) { display: none; }
+  .barra { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--surface); }
+  .barra button { font: 600 12px var(--f-mono); color: var(--ink-3); background: var(--sunk); border: 1px solid var(--line); padding: 5px 10px; min-height: 30px; cursor: pointer; }
+  .barra button:hover { color: var(--ink); border-color: var(--accent-soft); }
+  .barra button[aria-pressed="true"] { color: var(--bg); background: var(--accent-soft); border-color: var(--accent-soft); }
+  .barra [data-zoom] { min-width: 34px; font-size: 15px; }
+  .barra .sep { flex: 1; }
+  .ajuda { font: 400 13px var(--f-body); color: var(--ink-3); padding: 8px 12px; border-top: 1px solid var(--line); }
 </style>

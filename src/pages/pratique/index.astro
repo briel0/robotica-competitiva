@@ -32,12 +32,11 @@ const trilhas = (Object.keys(TRILHAS) as (keyof typeof TRILHAS)[]).map((t) => ({
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th scope="col">#</th><th scope="col">Problema</th><th scope="col">Dificuldade</th><th scope="col">Conceitos</th><th scope="col">Modalidade</th></tr>
+              <tr><th scope="col">Problema</th><th scope="col">Dificuldade</th><th scope="col">Conceitos</th><th scope="col">Modalidade</th></tr>
             </thead>
             <tbody>
               {t.itens.map((e) => (
                 <tr>
-                  <td class="letra">{e.data.letra}</td>
                   <td><a href={`${base}pratique/${e.id}/`}>{e.data.titulo}</a><br /><span class="muted resumo">{e.data.resumo}</span></td>
                   <td><span class={`tag ${e.data.dificuldade === 'Iniciante' ? 'easy' : 'mid'}`}>{e.data.dificuldade}</span></td>
                   <td><div class="tags">{e.data.conceitos.map((c) => <span class="tag">{c}</span>)}</div></td>
@@ -73,7 +72,6 @@ const trilhas = (Object.keys(TRILHAS) as (keyof typeof TRILHAS)[]).map((t) => ({
   .trilha-head h2 { margin: 0; }
   .table-wrap { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
   table { min-width: 760px; }
-  .letra { font: 800 26px var(--f-display); color: var(--accent-soft); width: 56px; }
   td a { font-weight: 700; font-size: 18px; color: var(--ink); }
   .resumo { font-size: 14px; }
   tr:last-child > * { border-bottom: 0; }

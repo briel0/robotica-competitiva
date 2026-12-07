@@ -1,4 +1,4 @@
-// E · Receptor do módulo de início
+// Receptor do módulo de início
 // Robótica Competitiva · regra: RoboCore Sumô v3.1
 //
 // O CÓDIGO ESTÁ PRONTO. Sua tarefa é ligar os fios:

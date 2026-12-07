@@ -33,4 +33,4 @@ O `TRIG` é a entrada do sensor: o Arduino manda um pulso curto ali para dispara
 
 ## No robô de verdade
 
-O som se espalha num cone, então o sensor também vê coisas um pouco para os lados. Por isso muitos robôs usam sensores infravermelhos de distância, que têm o feixe mais estreito. Com vários sensores apontando para lados diferentes, o robô consegue mirar no oponente. É o que você programa no [problema D](../d-mira/).
+O som se espalha num cone, então o sensor também vê coisas um pouco para os lados. Por isso muitos robôs usam sensores infravermelhos de distância, que têm o feixe mais estreito. Com vários sensores apontando para lados diferentes, o robô consegue mirar no oponente. É o que você programa no exercício [Mira](../d-mira/).

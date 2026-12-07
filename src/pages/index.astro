@@ -226,7 +226,7 @@ const glossario = [
         {exercicios.map((e) => (
           <a class="card" href={`${base}pratique/${e.id}/`}>
             <span class="path">/pratique/{e.id}</span>
-            <h3>{e.data.letra} · {e.data.titulo}</h3>
+            <h3>{e.data.titulo}</h3>
             <p>{e.data.resumo}</p>
             <div class="tags"><span class={`tag ${e.data.dificuldade === 'Iniciante' ? 'easy' : 'mid'}`}>{e.data.dificuldade}</span><span class="tag">{TRILHAS[e.data.tipo].nome}</span></div>
           </a>

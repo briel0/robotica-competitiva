@@ -1,4 +1,4 @@
-// F · Sensor de distância
+// Sensor de distância
 // Robótica Competitiva · Mini Sumô (dohyō de 77 cm)
 //
 // O CÓDIGO ESTÁ PRONTO. Sua tarefa é ligar os fios:
