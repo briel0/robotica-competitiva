@@ -28,6 +28,11 @@ const exercicios = defineCollection({
     conceitos: z.array(z.string()),
     modalidade: z.string(),
     resumo: z.string(),
+    maratona: z.object({ // exercícios básicos: C++ puro, editor e juiz na página (src/components/Juiz.astro)
+      modelo: z.string(),
+      exemplo: z.string(),
+      testes: z.array(z.object({ entrada: z.string(), saida: z.string() })),
+    }).optional(),
     robo: z.boolean().default(true), // programação: tem modo robô (botões e LEDs) além do modo teste
     tipo: z.enum(["programacao", "eletronica", "mecanica"]).default("programacao"),
     wokwi: z.string().regex(/^[0-9]+$/).optional(), // id do projeto salvo no Wokwi (código em wokwi/<slug>/)

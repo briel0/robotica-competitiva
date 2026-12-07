@@ -42,16 +42,19 @@ Ao implementar algo que dependa de uma decisão, relembre qual caminho foi escol
 | 15 | Gabarito 3D | Peças geradas em three.js (`src/scripts/visor3d.ts`) com as mesmas cotas de `Peca.astro`, **sempre visível logo abaixo do desenho técnico** (o Gabriel achou charmoso demais para esconder) e carregado só quando chega perto da tela; sem WebGL fica a isométrica em SVG. Só o volume esperado fica escondido ("Ver resposta") | Arquivos STL/GLB (mais um formato para manter) |
 | 16 | Desenho técnico interativo | Como no Fusion: cotas e notas arrastáveis (`src/scripts/cotas.ts` desenha a cota no build e no navegador), zoom pela roda (só depois de clicar no desenho, para não sequestrar a rolagem) e pelos botões, arrastar o fundo, camadas (cotas, linhas de centro, ocultas) e Restaurar. As medidas não são editáveis: a resposta do exercício depende delas | Desenho estático; cotas editáveis (paramétrico) |
 | 17 | Sem letras nos exercícios | O site mostra só o título. A letra continua no frontmatter, só para ordenar | Numerar A, B, C… como maratona |
+| 18 | Básicos de programação | 3 exercícios (variáveis, condicionais, laços) em **C++ puro, estilo maratona**, sem Arduino: editor na página, Rodar e Enviar com juiz (`src/components/Juiz.astro`). Compila no **Judge0 CE** (ce.judge0.com, g++ 14, sem chave, CORS liberado) e, se falhar, no **Wandbox**. Casos de teste no frontmatter (`maratona.testes`), saídas geradas com as soluções de referência. Comparação ignora espaços no fim de linha | Arduino no Wokwi (complicava o começo); C++ no navegador via interpretador (cobre pouco); Piston (fechou a API pública em 02/2026) |
 
 ## Backlog
 
 - [x] Questionário criado em 07/12/2026 (conta pessoal do Gabriel, projeto "Projeto sem título" no Apps Script) e embutido
 - [ ] Revisão de linguagem pela Isabela (público jovem), como diz o relatório
 - [ ] Fotos de robôs da TamanduTech (com autorização) no topo e nas modalidades
+- [ ] Se o Judge0 CE ou o Wandbox mudarem de regra, o juiz dos básicos para: ver `Juiz.astro`
+- [ ] Projetos órfãos no Wokwi do Gabriel (dos básicos, antes de virarem C++): "Quanto o robô anda" e "Atacar, mirar ou procurar"; podem ser apagados
 - [ ] Ao mudar as cotas de uma peça, mudar em 3 lugares: `Peca.astro` (desenho), `visor3d.ts` (3D) e `volume` no .md
 - [ ] Exercício de eletrônica com motor e ponte H (o Wokwi não simula motor DC)
 - [ ] Ao mudar `wokwi/<slug>/`, atualizar também o projeto salvo no Wokwi (conta do Gabriel), senão o embed fica desatualizado
-- [ ] Juiz automático (Wokwi CI ou compilar para x86 e comparar a saída)
+- [ ] Juiz automático também nos exercícios do Wokwi (Wokwi CI ou compilar para x86 e comparar a saída); os básicos já têm
 - [ ] Contador de acessos (o relatório cita): GoatCounter ou similar, sem cookies
 - [ ] Teste com 5–10 estudantes antes da divulgação (relatório, 3.3)
 - [ ] Conferir as faixas de idade da FIRST na temporada atual

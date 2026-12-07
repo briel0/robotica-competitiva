@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Peca from '../../components/Peca.astro';
+import Juiz from '../../components/Juiz.astro';
 import { TRILHAS, ordenar } from '../../trilhas';
 
 export async function getStaticPaths() {
@@ -63,7 +64,14 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
       <aside class="side">
         <div class="box">
           <p class="kicker" style="margin-bottom:10px">{'{ como resolver }'}</p>
-          {tipo === 'programacao' && (
+          {e.data.maratona && (
+            <ol>
+              <li>No <a href="#juiz">editor</a>, complete o programa em C++ onde está o <code>TODO</code>.</li>
+              <li><b>▶ Rodar:</b> roda com a entrada que você digitar (o exemplo já vem preenchido).</li>
+              <li><b>Enviar para o juiz:</b> testa em vários casos, inclusive os de borda, e diz <code>ACEITO</code> ou onde errou.</li>
+            </ol>
+          )}
+          {tipo === 'programacao' && !e.data.maratona && (
             <ol>
               <li>No <a href="#simulador">simulador</a>, escreva a função marcada com <code>TODO</code>. O resto do código já está pronto.</li>
               <li>Clique em ▶ para rodar.{!e.data.robo && <> O <b>juiz</b> testa sua função em vários casos e diz <code>ACEITO</code> ou onde errou.</>}</li>
@@ -94,6 +102,7 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
       </aside>
     </div>
 
+    {e.data.maratona && <Juiz id={e.id} modelo={e.data.maratona.modelo} exemplo={e.data.maratona.exemplo} testes={e.data.maratona.testes} />}
     {wokwi && (
       <section class="sim" id="simulador" aria-label="Simulador do circuito">
         <div class="sim-head">
@@ -120,7 +129,7 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
         </p>
       </section>
     )}
-    {!wokwi && <div class="fim"></div>}
+    {!wokwi && !e.data.maratona && <div class="fim"></div>}
   </div>
 </Base>
 

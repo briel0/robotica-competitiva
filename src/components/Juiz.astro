@@ -1,0 +1,181 @@
+---
+// Editor de C++ com juiz, no estilo maratona. Compila no Judge0 CE (ce.judge0.com) e,
+// se ele falhar, no Wandbox (wandbox.org). As duas APIs são públicas, sem chave.
+interface Props {
+  id: string; // chave para guardar o código no navegador
+  modelo: string; // código inicial
+  exemplo: string; // entrada que já vem no campo "Entrada"
+  testes: { entrada: string; saida: string }[];
+}
+const { id, modelo, exemplo, testes } = Astro.props;
+---
+<section class="juiz" id="juiz" data-id={id} data-testes={JSON.stringify(testes)} aria-label="Editor e juiz">
+  <div class="topo">
+    <p class="kicker" style="margin:0">{'{ editor · C++ }'}</p>
+    <button type="button" class="link" data-modelo>Voltar ao código inicial</button>
+  </div>
+  <textarea class="codigo" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Seu código em C++" data-modelo-txt={modelo}>{modelo}</textarea>
+  <div class="es">
+    <label>
+      <span>Entrada</span>
+      <textarea class="entrada" spellcheck="false" aria-label="Entrada para rodar">{exemplo}</textarea>
+    </label>
+    <label>
+      <span>Saída</span>
+      <output class="saida" aria-live="polite"></output>
+    </label>
+  </div>
+  <div class="acoes">
+    <button type="button" class="btn ghost" data-rodar>▶ Rodar</button>
+    <button type="button" class="btn" data-enviar>Enviar para o juiz</button>
+    <span class="estado muted" aria-live="polite"></span>
+  </div>
+  <div class="veredito" role="status" aria-live="polite" hidden></div>
+  <p class="muted small">
+    O código é compilado com g++ num servidor público e gratuito (<a href="https://ce.judge0.com" target="_blank" rel="noopener">Judge0</a>,
+    ou <a href="https://wandbox.org" target="_blank" rel="noopener">Wandbox</a> se o primeiro falhar). Seu código fica salvo só neste navegador.
+  </p>
+</section>
+
+<script>
+  type Resultado = { tipo: 'ok' | 'ce' | 're' | 'tle' | 'falha'; saida: string; msg: string };
+
+  const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+  const deb64 = (s: string | null) => (s ? new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0))) : '');
+
+  async function judge0(codigo: string, entrada: string): Promise<Resultado> {
+    const r = await fetch('https://ce.judge0.com/submissions?base64_encoded=true&wait=true&fields=stdout,stderr,compile_output,status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source_code: b64(codigo), language_id: 105, stdin: b64(entrada), cpu_time_limit: 2 }),
+    });
+    if (!r.ok) throw new Error(`Judge0 ${r.status}`);
+    const j = await r.json();
+    const st = j.status?.id as number;
+    if (st === 6) return { tipo: 'ce', saida: '', msg: deb64(j.compile_output) };
+    if (st === 5) return { tipo: 'tle', saida: deb64(j.stdout), msg: '' };
+    if (st >= 7 && st <= 12) return { tipo: 're', saida: deb64(j.stdout), msg: deb64(j.stderr) || j.status.description };
+    if (st === 3) return { tipo: 'ok', saida: deb64(j.stdout), msg: '' };
+    throw new Error(`Judge0 status ${st}`);
+  }
+
+  async function wandbox(codigo: string, entrada: string): Promise<Resultado> {
+    const r = await fetch('https://wandbox.org/api/compile.json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ compiler: 'gcc-head', code: codigo, stdin: entrada, compiler_option_raw: '-O2' }),
+    });
+    if (!r.ok) throw new Error(`Wandbox ${r.status}`);
+    const j = await r.json();
+    if (j.compiler_error && /error/i.test(j.compiler_error)) return { tipo: 'ce', saida: '', msg: j.compiler_error };
+    if (j.signal) return { tipo: j.signal === 'Killed' ? 'tle' : 're', saida: j.program_output ?? '', msg: j.signal };
+    if (j.status !== '0') return { tipo: 're', saida: j.program_output ?? '', msg: j.program_error || `código de saída ${j.status}` };
+    return { tipo: 'ok', saida: j.program_output ?? '', msg: '' };
+  }
+
+  async function executar(codigo: string, entrada: string): Promise<Resultado> {
+    try { return await judge0(codigo, entrada); } catch {
+      try { return await wandbox(codigo, entrada); } catch {
+        return { tipo: 'falha', saida: '', msg: 'Não deu para falar com os servidores de compilação. Confira a internet e tente de novo.' };
+      }
+    }
+  }
+
+  // compara como numa maratona tolerante: ignora espaços no fim das linhas e linhas vazias no fim
+  const normal = (s: string) => s.replace(/\r/g, '').split('\n').map((l) => l.trimEnd()).join('\n').trimEnd();
+
+  for (const el of document.querySelectorAll<HTMLElement>('.juiz')) {
+    const chave = `juiz:${el.dataset.id}`;
+    const testes = JSON.parse(el.dataset.testes!) as { entrada: string; saida: string }[];
+    const cod = el.querySelector<HTMLTextAreaElement>('.codigo')!;
+    const ent = el.querySelector<HTMLTextAreaElement>('.entrada')!;
+    const sai = el.querySelector<HTMLOutputElement>('.saida')!;
+    const estado = el.querySelector<HTMLElement>('.estado')!;
+    const ver = el.querySelector<HTMLElement>('.veredito')!;
+    const botoes = [...el.querySelectorAll<HTMLButtonElement>('[data-rodar], [data-enviar]')];
+
+    const salvo = localStorage.getItem(chave);
+    if (salvo) cod.value = salvo;
+    cod.addEventListener('input', () => localStorage.setItem(chave, cod.value));
+    el.querySelector('[data-modelo]')!.addEventListener('click', () => {
+      cod.value = cod.dataset.modeloTxt!; localStorage.removeItem(chave);
+    });
+    // Tab insere 4 espaços (Esc e depois Tab sai do editor, para quem navega pelo teclado)
+    let escapou = false;
+    cod.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') { escapou = true; return; }
+      if (ev.key !== 'Tab' || escapou || ev.shiftKey) { escapou = false; return; }
+      ev.preventDefault();
+      cod.setRangeText('    ', cod.selectionStart, cod.selectionEnd, 'end');
+      localStorage.setItem(chave, cod.value);
+    });
+
+    const ocupado = (sim: boolean, txt = '') => { botoes.forEach((b) => (b.disabled = sim)); estado.textContent = txt; };
+    const mostrar = (tipo: string, html: string) => { ver.hidden = false; ver.className = `veredito ${tipo}`; ver.innerHTML = html; };
+    const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+    const bloco = (titulo: string, txt: string) => `<div><b>${titulo}</b><pre>${esc(txt) || '(vazio)'}</pre></div>`;
+
+    el.querySelector('[data-rodar]')!.addEventListener('click', async () => {
+      ocupado(true, 'Compilando e rodando…');
+      const r = await executar(cod.value, ent.value);
+      ocupado(false);
+      sai.textContent = r.tipo === 'ok' ? r.saida : r.tipo === 'ce' ? 'Erro de compilação (veja abaixo)' : r.saida;
+      if (r.tipo === 'ok') { ver.hidden = true; return; }
+      if (r.tipo === 'ce') mostrar('nao', `<p class="titulo">ERRO DE COMPILAÇÃO</p>${bloco('Mensagem do compilador', r.msg)}`);
+      else if (r.tipo === 'tle') mostrar('nao', '<p class="titulo">TEMPO LIMITE</p><p>O programa passou de 2 segundos. Algum laço pode não estar terminando, ou ele está esperando mais entrada do que você digitou.</p>');
+      else if (r.tipo === 're') mostrar('nao', `<p class="titulo">ERRO DE EXECUÇÃO</p>${bloco('Detalhe', r.msg)}`);
+      else mostrar('quase', `<p>${r.msg}</p>`);
+    });
+
+    el.querySelector('[data-enviar]')!.addEventListener('click', async () => {
+      ocupado(true, `Testando ${testes.length} casos…`);
+      const rs = await Promise.all(testes.map((t) => executar(cod.value, t.entrada)));
+      ocupado(false);
+      const falha = rs.find((r) => r.tipo === 'falha');
+      if (falha) return mostrar('quase', `<p>${falha.msg}</p>`);
+      const ce = rs.find((r) => r.tipo === 'ce');
+      if (ce) return mostrar('nao', `<p class="titulo">ERRO DE COMPILAÇÃO</p>${bloco('Mensagem do compilador', ce.msg)}`);
+      const marcas = rs.map((r, i) => (r.tipo === 'ok' && normal(r.saida) === normal(testes[i].saida) ? '✓' : '✗'));
+      const linha = `<p class="casos">${marcas.map((m, i) => `<span class="${m === '✓' ? 'c-ok' : 'c-nao'}">caso ${i + 1} ${m}</span>`).join('')}</p>`;
+      const i = marcas.indexOf('✗');
+      if (i < 0) return mostrar('ok', `<p class="titulo">ACEITO</p>${linha}<p>Passou nos ${testes.length} casos. Boa!</p>`);
+      const r = rs[i];
+      const nome = r.tipo === 'tle' ? 'TEMPO LIMITE' : r.tipo === 're' ? 'ERRO DE EXECUÇÃO' : 'RESPOSTA ERRADA';
+      mostrar('nao', `<p class="titulo">${nome} no caso ${i + 1}</p>${linha}<div class="cmp">${bloco('Entrada', testes[i].entrada)}${bloco('Esperado', testes[i].saida)}${bloco('Seu programa', r.saida)}</div>`);
+    });
+  }
+</script>
+
+<style>
+  .juiz { margin: 40px 0 72px; border: 1px solid var(--line); background: var(--surface); padding: 16px; display: grid; gap: 12px; }
+  .topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .link { background: none; border: 0; color: var(--accent-soft); font: 600 13px var(--f-mono); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; }
+  textarea, output { font: 400 14px/1.55 var(--f-mono); color: var(--ink); background: var(--sunk); border: 1px solid var(--line); padding: 12px 14px; width: 100%; tab-size: 4; }
+  textarea:focus { outline: none; border-color: var(--accent-soft); }
+  .codigo { min-height: 340px; resize: vertical; white-space: pre; overflow-x: auto; }
+  .es { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .es { grid-template-columns: 1fr; } }
+  .es label { display: grid; gap: 6px; }
+  .es span { font: 600 12px var(--f-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+  .entrada, .saida { min-height: 130px; resize: vertical; }
+  .saida { display: block; white-space: pre-wrap; overflow: auto; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .acoes .btn[disabled] { opacity: .55; cursor: progress; }
+  .estado { font: 500 13px var(--f-mono); }
+  .veredito { border: 1px solid var(--line); border-left-width: 4px; padding: 12px 16px; background: var(--sunk); font-size: 15px; }
+  .veredito.ok { border-left-color: var(--accent); }
+  .veredito.nao { border-left-color: var(--alert); }
+  .veredito.quase { border-left-color: #8a6a1f; }
+  .veredito :global(.titulo) { font: 800 20px var(--f-display); color: var(--ink); margin: 0 0 8px; }
+  .veredito.ok :global(.titulo) { color: var(--accent-soft); }
+  .veredito.nao :global(.titulo) { color: #ff8aa0; }
+  .veredito :global(p) { margin: 0 0 8px; }
+  .veredito :global(pre) { margin: 4px 0 0; padding: 8px 10px; max-height: 220px; overflow: auto; font-size: 13px; }
+  .veredito :global(.casos) { display: flex; flex-wrap: wrap; gap: 6px; font: 600 12px var(--f-mono); }
+  .veredito :global(.casos span) { padding: 3px 8px; border: 1px solid var(--line); }
+  .veredito :global(.c-ok) { color: var(--accent-soft); border-color: var(--accent) !important; }
+  .veredito :global(.c-nao) { color: #ff8aa0; border-color: var(--alert) !important; }
+  .veredito :global(.cmp) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 640px) { .veredito :global(.cmp) { grid-template-columns: 1fr; } }
+  .small { font-size: 13px; margin: 0; }
+</style>
