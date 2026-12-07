@@ -1,5 +1,5 @@
 ---
-letra: E
+ordem: 8
 titulo: Receptor do módulo de início
 tipo: eletronica
 wokwi: "482730905745614849"
@@ -11,7 +11,7 @@ resumo: "Ligue o receptor infravermelho e os três LEDs de estado. O código já
 
 ## Contexto
 
-No Mini Sumô e no Mega Sumô autônomos da RoboCore, quem dá a largada é o juiz, com um **controle remoto infravermelho**. No robô vai um **receptor infravermelho**, ligado ao microcontrolador. A tecla 1 deixa o robô **PRONTO**, a 2 dá a largada (**LUTA**) e a 3 manda **PARADO**. É a mesma lógica do exercício de programação [Módulo de início](../a-modulo-de-inicio/). Agora você monta o hardware.
+No Mini Sumô e no Mega Sumô autônomos da RoboCore, quem dá a largada é o juiz, com um **controle remoto infravermelho**. No robô vai um **receptor infravermelho**, ligado ao microcontrolador. A tecla 1 deixa o robô **PRONTO**, a 2 dá a largada (**LUTA**) e a 3 manda **PARADO**. É a mesma lógica do exercício de programação [Módulo de início](../modulo-de-inicio/). Agora você monta o hardware.
 
 ## Tarefa
 

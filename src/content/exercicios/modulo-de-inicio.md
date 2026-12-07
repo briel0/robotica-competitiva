@@ -1,5 +1,5 @@
 ---
-letra: A
+ordem: 4
 titulo: Módulo de início
 dificuldade: Iniciante
 conceitos: ["estados", "eventos"]

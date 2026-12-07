@@ -9,4 +9,4 @@ export const TRILHAS: Record<Tipo, { nome: string; ferramenta: string; desc: str
   mecanica: { nome: 'Mecânica', ferramenta: 'CAD', desc: 'Modele uma peça de robô a partir do desenho cotado e confira pelo volume.' },
 };
 
-export const ordenar = (xs: CollectionEntry<'exercicios'>[]) => [...xs].sort((a, b) => a.data.letra.localeCompare(b.data.letra));
+export const ordenar = (xs: CollectionEntry<'exercicios'>[]) => [...xs].sort((a, b) => a.data.ordem - b.data.ordem);

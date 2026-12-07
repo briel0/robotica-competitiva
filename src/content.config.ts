@@ -22,12 +22,13 @@ const competicoes = defineCollection({
 const exercicios = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/exercicios' }),
   schema: z.object({
-    letra: z.string().length(1), // só ordena os exercícios; não aparece no site
+    ordem: z.number(), // só ordena os exercícios; não aparece no site
     titulo: z.string(),
     dificuldade: z.enum(['Iniciante', 'Intermediário']),
     conceitos: z.array(z.string()),
     modalidade: z.string(),
     resumo: z.string(),
+    robo: z.boolean().default(true), // programação: tem modo robô (botões e LEDs) além do modo teste
     tipo: z.enum(["programacao", "eletronica", "mecanica"]).default("programacao"),
     wokwi: z.string().regex(/^[0-9]+$/).optional(), // id do projeto salvo no Wokwi (código em wokwi/<slug>/)
     peca: z.enum(["lamina", "suporte", "cubo"]).optional(), // desenho em src/components/Peca.astro

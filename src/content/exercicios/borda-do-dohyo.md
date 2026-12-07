@@ -1,5 +1,5 @@
 ---
-letra: C
+ordem: 6
 titulo: Borda do dohyō
 dificuldade: Intermediário
 conceitos: ["máquina de estados", "contadores"]

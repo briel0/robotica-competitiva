@@ -1,5 +1,5 @@
 ---
-letra: G
+ordem: 10
 titulo: Lâmina do Mini Sumô
 tipo: mecanica
 peca: lamina

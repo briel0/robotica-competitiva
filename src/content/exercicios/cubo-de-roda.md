@@ -1,5 +1,5 @@
 ---
-letra: I
+ordem: 12
 titulo: Cubo de roda
 tipo: mecanica
 peca: cubo

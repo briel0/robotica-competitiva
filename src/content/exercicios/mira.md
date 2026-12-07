@@ -1,5 +1,5 @@
 ---
-letra: D
+ordem: 7
 titulo: Mira
 dificuldade: Intermediário
 conceitos: ["vetores", "mínimo com desempate"]
@@ -44,4 +44,4 @@ Para cada leitura, uma linha com o comando.
 ## No robô de verdade
 
 O regulamento proíbe robôs que emitam luz para **atrapalhar** os sensores do adversário, mas sensores de distância comuns são permitidos. 
-Guarde os ângulos num vetor (`int angulo[5] = {-60, -30, 0, 30, 60};`) e percorra as leituras com um `for`. Assim, se o robô ganhar mais sensores, só o vetor muda. Junte com o exercício [C](../c-borda-do-dohyo/): a borda sempre tem prioridade sobre o ataque.
+Guarde os ângulos num vetor (`int angulo[5] = {-60, -30, 0, 30, 60};`) e percorra as leituras com um `for`. Assim, se o robô ganhar mais sensores, só o vetor muda. Junte com o exercício [C](../borda-do-dohyo/): a borda sempre tem prioridade sobre o ataque.

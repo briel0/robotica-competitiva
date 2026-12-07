@@ -1,5 +1,5 @@
 ---
-letra: H
+ordem: 11
 titulo: Suporte dos sensores de linha
 tipo: mecanica
 peca: suporte
@@ -12,7 +12,7 @@ resumo: "Modele o suporte em L que segura três sensores de linha na frente do r
 
 ## Contexto
 
-Na pista de seguidor de linha da RoboCore, a linha branca tem **19 mm** de largura. Com três sensores lado a lado, o do meio fica em cima da linha e os outros dois, a **15 mm** dele, ficam no preto. Assim, quando o robô começa a sair da linha, um dos sensores laterais vê o branco e avisa. Essa é exatamente a leitura do exercício [Seguidor de linha](../b-seguidor-de-linha/).
+Na pista de seguidor de linha da RoboCore, a linha branca tem **19 mm** de largura. Com três sensores lado a lado, o do meio fica em cima da linha e os outros dois, a **15 mm** dele, ficam no preto. Assim, quando o robô começa a sair da linha, um dos sensores laterais vê o branco e avisa. Essa é exatamente a leitura do exercício [Seguidor de linha](../seguidor-de-linha/).
 
 O suporte é uma peça em L, que pode ser impressa em 3D. A parte deitada segura os sensores. A parte em pé é parafusada no chassi.
 
