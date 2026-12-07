@@ -1,0 +1,14 @@
+{
+  "name": "robotica-competitiva",
+  "description": "Site do projeto de extensão Robótica Competitiva (Projeto Dirigido, UFABC 2026.3)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "type": "module",
+  "dependencies": {
+    "astro": "^7.4.14"
+  },
+  "private": true
+}

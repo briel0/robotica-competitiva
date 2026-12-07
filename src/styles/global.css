@@ -1,0 +1,123 @@
+/* Paleta oficial da TamanduTech (12 cores, ver AGENTS.md). Texto sempre em cores com contraste AA sobre --bg. */
+:root {
+  color-scheme: dark;
+  /* fundos */
+  --bg: #062406;          /* verde-noite, fundo da página */
+  --sunk: #041a04;        /* mais fundo: código, tabelas */
+  --surface: #0b2f0d;     /* cards (mistura de #062406 com #127D12) */
+  --line: #1a5933;        /* bordas */
+  /* texto */
+  --ink: #ffffff;         /* títulos */
+  --ink-2: #c7d9cd;       /* texto corrido */
+  --ink-3: #9fb5a7;       /* texto secundário (#C7D9CD escurecido, AA) */
+  /* cores de marca */
+  --accent: #009541;      /* verde vivo: preenchimento, bordas ativas */
+  --accent-soft: #8ec49f; /* verde claro: links e rótulos (AA sobre --bg) */
+  --grass: #127d12;
+  --alert: #d20733;       /* vermelho: luta, perigo */
+  --info: #0574ea;        /* azul: informação */
+  --info-soft: #7fb4f5;   /* azul claro para texto */
+  --earth: #352e29;
+  --stone: #75716b;
+  --black: #000000;
+
+  --f-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --f-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+
+  --max: 1120px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink-2);
+  font-family: var(--f-body);
+  font-size: 17px;
+  line-height: 1.65;
+}
+img, svg { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent-soft); text-underline-offset: 3px; }
+a:hover { color: var(--ink); }
+:focus-visible { outline: 3px solid var(--info-soft); outline-offset: 3px; }
+h1, h2, h3, h4 { color: var(--ink); font-family: var(--f-display); line-height: 1.15; overflow-wrap: anywhere; margin: 0 0 .5em; }
+h1 { font-weight: 800; font-size: clamp(38px, 6vw, 64px); letter-spacing: -.02em; }
+h2 { font-weight: 800; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.01em; }
+h3 { font-weight: 700; font-size: 21px; }
+p { margin: 0 0 1em; }
+code, kbd, pre { font-family: var(--f-mono); font-size: .88em; }
+code { background: var(--sunk); border: 1px solid var(--line); padding: 1px 6px; color: var(--ink); }
+pre { background: var(--sunk); border: 1px solid var(--line); padding: 16px; overflow-x: auto; line-height: 1.5; }
+pre code { background: none; border: 0; padding: 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 12px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 16px; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--accent-soft); color: var(--bg); padding: 8px 12px; z-index: 10; }
+.skip:focus { left: 8px; }
+
+/* rótulo em mono, estilo "{ ... }" */
+.kicker { font: 500 13px var(--f-mono); color: var(--accent-soft); margin: 0 0 14px; letter-spacing: .02em; }
+.lead { font-size: 19px; max-width: 640px; }
+.muted { color: var(--ink-3); }
+
+/* botões */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px;
+  font: 700 16px var(--f-body); text-decoration: none; border: 2px solid var(--accent-soft);
+  background: var(--accent-soft); color: var(--bg);
+}
+.btn:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.btn.ghost { background: transparent; color: var(--accent-soft); }
+.btn.ghost:hover { background: var(--surface); color: var(--ink); border-color: var(--ink); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+/* seções */
+.section { padding: 72px 0; border-top: 1px solid var(--line); }
+.section-head { max-width: 720px; margin-bottom: 36px; }
+
+/* cards com caminho como rótulo */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.card {
+  position: relative; display: flex; flex-direction: column; gap: 8px;
+  background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent);
+  padding: 22px 22px 20px; text-decoration: none; color: var(--ink-2);
+  transition: transform .15s ease, border-color .15s ease;
+}
+a.card:hover { transform: translateY(-3px); border-color: var(--accent-soft); color: var(--ink-2); }
+.card .path { font: 500 12px var(--f-mono); color: var(--accent-soft); }
+.card h3 { margin: 0; }
+.card p { margin: 0; font-size: 15px; }
+.card .go { margin-top: auto; padding-top: 8px; font: 600 14px var(--f-mono); color: var(--accent-soft); }
+.card.red { border-top-color: var(--alert); }
+.card.blue { border-top-color: var(--info); }
+.card.grass { border-top-color: var(--grass); }
+
+/* etiquetas */
+.tag { display: inline-block; font: 600 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border: 1px solid var(--line); color: var(--ink-2); background: var(--sunk); }
+.tag.easy { color: var(--accent-soft); border-color: var(--accent); }
+.tag.mid { color: #ffd27a; border-color: #8a6a1f; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* aviso */
+.note { border-left: 4px solid var(--info); background: #0a2238; padding: 14px 18px; color: var(--ink-2); font-size: 15px; }
+.note strong { color: var(--ink); }
+
+/* conteúdo longo (fichas, enunciados) */
+.prose { max-width: 760px; }
+.prose h2 { font-size: 28px; margin-top: 1.6em; }
+.prose h3 { margin-top: 1.4em; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li { margin: .3em 0; }
+.prose table { margin: 1em 0 1.5em; font-size: 15px; }
+.prose blockquote { margin: 1em 0; border-left: 4px solid var(--accent); padding: 4px 18px; color: var(--ink-2); background: var(--surface); }
+
+.crumbs { font: 500 13px var(--f-mono); color: var(--ink-3); margin: 40px 0 18px; }
+.crumbs a { color: var(--ink-3); }

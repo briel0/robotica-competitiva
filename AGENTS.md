@@ -1,0 +1,48 @@
+# robotica-competitiva
+
+Site do projeto de extensão **Robótica Competitiva**, da disciplina Projeto Dirigido (UFABC, 2026.3), de Gabriel Abreu Silva e Isabela Miller.
+O relatório (proposta E2) promete um site informativo sobre competições de robótica no Brasil, publicado no GitHub Pages, com questionário de avaliação.
+Site: https://briel0.github.io/robotica-competitiva/
+
+> Rodar: `npm install` e `npm run dev` (abre em http://localhost:4321/robotica-competitiva/). `npm run build` gera `dist/`.
+> Deploy: todo push na `main` publica pelo Action `.github/workflows/deploy.yml`.
+
+## Layout
+
+```
+src/content/competicoes/*.md   uma ficha por competição (OBR, RCX, RoboCup, FIRST); schema em src/content.config.ts
+src/content/exercicios/*.md    problemas estilo maratona (A–D), entrada e saída pela Serial
+src/pages/                     index (página principal com âncoras), competicoes/[slug], pratique/, pratique/[slug]
+src/components/                Arena (SVG animado do topo), Modalidade (ilustrações)
+src/styles/global.css          paleta e tipografia (tudo em variáveis no :root)
+src/config.ts                  FORM_URL do Google Forms
+scripts/criar-formulario.gs    Apps Script que cria o questionário
+```
+
+## Decisões
+
+Ao implementar algo que dependa de uma decisão, relembre qual caminho foi escolhido e as alternativas. Se outro parecer melhor, proponha antes.
+
+| # | Decisão | Escolha | Alternativas descartadas |
+|---|---|---|---|
+| 1 | Escopo | Seguir o relatório (site informativo, todas as seções da Tabela 2) e somar a seção **Pratique** com exercícios de Arduino | Virar plataforma de exercícios (foge do relatório que o professor avalia); só o relatório, sem exercícios |
+| 2 | Stack | **Astro** estático com content collections, CSS próprio, sem framework de UI, no GitHub Pages | HTML puro (sem geração das páginas por ficha/exercício); Next.js como o site da GRUB (export estático no Pages não traz vantagem sem backend) |
+| 3 | Visual | Estrutura inspirada no grubufabc.com (rótulos em mono `{ ... }`, cards com caminho, lista de problemas em tabela) com a **paleta oficial da TamanduTech** (12 cores, em `sumo-sdk/brand/paleta.jpeg`). Fontes: Bricolage Grotesque, Figtree, JetBrains Mono | Paleta da GRUB |
+| 4 | Contraste | Texto em `#C7D9CD`/`#FFFFFF`/`#8EC49F` sobre `#062406` (AA). O verde `#009541` só em preenchimento e borda, nunca em texto pequeno | Botão verde vivo com texto branco (≈3,9:1, abaixo do AA) |
+| 5 | Marca | Só as **cores** da TamanduTech, sem o logo; a equipe é citada no rodapé. O site é do projeto de extensão, não da equipe | Usar o logo (pareceria site oficial da equipe) |
+| 6 | Imagens | Ilustrações em SVG próprias (sem risco de direitos/autorização). Fotos ficam no backlog | Fotos de banco de imagens |
+| 7 | Estrutura | Página principal com âncoras + páginas geradas por ficha e por exercício | 7 páginas separadas como na Tabela 2 (mais navegação, mesmo conteúdo) |
+| 8 | Exercícios | Formato maratona: entrada e saída em texto pela Serial, exemplos com resposta. Isso permite um juiz automático no futuro. Simulador: **Wokwi** (link para projeto novo) | Tinkercad (sem API para embutir/rodar); juiz automático agora (exige backend) |
+| 9 | Questionário | Google Forms criado por Apps Script (`scripts/criar-formulario.gs`), embutido por iframe na seção Avaliação, com link de reserva | Formulário próprio (exige backend) |
+| 10 | Dados voláteis | Datas e valores de inscrição não vão como fato: cada ficha manda conferir o site oficial e diz quando foi levantada (dez/2026) | Copiar valores do ano |
+
+## Backlog
+
+- [ ] Rodar `scripts/criar-formulario.gs` e preencher `FORM_URL` em `src/config.ts`
+- [ ] Revisão de linguagem pela Isabela (público jovem), como diz o relatório
+- [ ] Fotos de robôs da TamanduTech (com autorização) no topo e nas modalidades
+- [ ] Salvar os 4 projetos no Wokwi e embutir a simulação em cada problema
+- [ ] Juiz automático (Wokwi CI ou compilar para x86 e comparar a saída)
+- [ ] Contador de acessos (o relatório cita): GoatCounter ou similar, sem cookies
+- [ ] Teste com 5–10 estudantes antes da divulgação (relatório, 3.3)
+- [ ] Conferir as faixas de idade da FIRST na temporada atual

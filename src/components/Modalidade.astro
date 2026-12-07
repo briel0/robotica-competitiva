@@ -1,0 +1,74 @@
+---
+// Ilustrações simples das modalidades, na paleta da TamanduTech.
+interface Props { tipo: 'sumo' | 'linha' | 'resgate' | 'futebol' | 'combate' | 'lego' }
+const { tipo } = Astro.props;
+---
+<svg viewBox="0 0 240 140" aria-hidden="true" class="ilus">
+  <rect width="240" height="140" fill="#041a04" />
+  {tipo === 'sumo' && (
+    <g>
+      <circle cx="120" cy="70" r="58" fill="#000" stroke="#fff" stroke-width="5" />
+      <rect x="84" y="56" width="26" height="28" rx="2" fill="#009541" />
+      <rect x="130" y="56" width="26" height="28" rx="2" fill="#d20733" />
+    </g>
+  )}
+  {tipo === 'linha' && (
+    <g>
+      <rect width="240" height="140" fill="#e8efe9" />
+      <path d="M-10 110 C 50 110, 60 30, 120 30 S 190 110, 250 70" fill="none" stroke="#000" stroke-width="10" />
+      <g transform="translate(120 30) rotate(0)">
+        <rect x="-16" y="-12" width="32" height="24" rx="3" fill="#009541" />
+        <circle cx="-8" cy="14" r="3" fill="#d20733" /><circle cx="0" cy="14" r="3" fill="#d20733" /><circle cx="8" cy="14" r="3" fill="#d20733" />
+      </g>
+    </g>
+  )}
+  {tipo === 'resgate' && (
+    <g>
+      <rect width="240" height="140" fill="#e8efe9" />
+      <path d="M0 40 H 90 V 100 H 150" fill="none" stroke="#000" stroke-width="8" />
+      <rect x="132" y="88" width="10" height="10" fill="#009541" />
+      <rect x="150" y="12" width="84" height="116" fill="#c7d9cd" stroke="#352e29" stroke-width="3" />
+      <circle cx="180" cy="50" r="7" fill="#c0c0c0" stroke="#666" />
+      <circle cx="208" cy="86" r="7" fill="#111" />
+      <polygon points="212,112 232,112 232,128" fill="#d20733" />
+      <rect x="40" y="28" width="26" height="24" rx="3" fill="#0574ea" />
+    </g>
+  )}
+  {tipo === 'futebol' && (
+    <g>
+      <rect width="240" height="140" fill="#127d12" />
+      <rect x="10" y="10" width="220" height="120" fill="none" stroke="#fff" stroke-width="2" />
+      <line x1="120" y1="10" x2="120" y2="130" stroke="#fff" stroke-width="2" />
+      <circle cx="120" cy="70" r="20" fill="none" stroke="#fff" stroke-width="2" />
+      <circle cx="150" cy="60" r="6" fill="#ff8a00" />
+      <circle cx="80" cy="50" r="12" fill="#0574ea" /><circle cx="70" cy="95" r="12" fill="#0574ea" />
+      <circle cx="175" cy="80" r="12" fill="#d20733" /><circle cx="190" cy="40" r="12" fill="#d20733" />
+    </g>
+  )}
+  {tipo === 'combate' && (
+    <g>
+      <rect x="10" y="10" width="220" height="120" fill="#1b1b1b" stroke="#75716b" stroke-width="4" />
+      <path d="M10 10 L230 130 M230 10 L10 130" stroke="#262626" stroke-width="1" />
+      <polygon points="60,50 110,70 60,90" fill="#009541" />
+      <g transform="translate(160 70)">
+        <rect x="-24" y="-20" width="48" height="40" rx="4" fill="#d20733" />
+        <rect x="-34" y="-4" width="68" height="8" fill="#c7d9cd" />
+      </g>
+    </g>
+  )}
+  {tipo === 'lego' && (
+    <g>
+      <rect width="240" height="140" fill="#352e29" />
+      <rect x="20" y="20" width="200" height="100" fill="#e8efe9" />
+      <rect x="40" y="36" width="30" height="20" fill="#0574ea" />
+      <rect x="160" y="80" width="40" height="22" fill="#d20733" />
+      <rect x="100" y="56" width="40" height="30" fill="#ffd23f" />
+      {[0,1,2,3].map((i) => <circle cx={108 + i * 8} cy="62" r="2.6" fill="#c9a400" />)}
+      {[0,1,2,3].map((i) => <circle cx={108 + i * 8} cy="78" r="2.6" fill="#c9a400" />)}
+    </g>
+  )}
+</svg>
+
+<style>
+  .ilus { width: 100%; aspect-ratio: 240 / 140; display: block; border-bottom: 1px solid var(--line); }
+</style>

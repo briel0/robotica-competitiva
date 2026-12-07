@@ -1,0 +1,340 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Arena from '../components/Arena.astro';
+import Modalidade from '../components/Modalidade.astro';
+import { FORM_URL } from '../config';
+
+const base = import.meta.env.BASE_URL;
+const competicoes = (await getCollection('competicoes')).sort((a, b) => a.data.ordem - b.data.ordem);
+const exercicios = (await getCollection('exercicios')).sort((a, b) => a.data.letra.localeCompare(b.data.letra));
+const corCard = { green: '', red: 'red', blue: 'blue', grass: 'grass' } as const;
+
+const modalidades = [
+  { tipo: 'sumo', nome: 'Sumô', onde: 'RCX', texto: 'Dois robôs num ringue redondo. Ganha quem empurra o outro para fora. Tem versão autônoma e controlada, de 500 g a 3 kg.' },
+  { tipo: 'linha', nome: 'Seguidor de linha', onde: 'RCX', texto: 'O robô percorre sozinho uma pista desenhada no chão, no menor tempo possível. Sensores embaixo dele "enxergam" a linha.' },
+  { tipo: 'resgate', nome: 'Resgate', onde: 'OBR · RoboCup', texto: 'Seguir a linha, desviar de obstáculos, subir rampas e, no fim, levar as "vítimas" para a área segura. Tudo sem controle remoto.' },
+  { tipo: 'futebol', nome: 'Futebol de robôs', onde: 'RoboCup · RCX', texto: 'Times de robôs autônomos jogam partidas. Exige visão computacional, estratégia e muita programação.' },
+  { tipo: 'combate', nome: 'Combate', onde: 'RCX', texto: 'Robôs controlados à distância lutam numa arena fechada, com armas giratórias, rampas e garras.' },
+  { tipo: 'lego', nome: 'Missões com LEGO', onde: 'FIRST · FLL', texto: 'Um robô de LEGO cumpre missões numa mesa, e a equipe também apresenta um projeto de inovação.' },
+] as const;
+
+const passos = [
+  { t: 'Escolha a competição pela idade', d: 'Ensino básico: comece pela OBR (gratuita) ou pela FLL. Universidade ou fora da escola: RCX ou RoboCup. A tabela acima ajuda.' },
+  { t: 'Forme a equipe', d: 'De 2 a 4 pessoas é o ideal. Misture quem gosta de programar, de montar e de organizar. Na escola, toda equipe precisa de um professor responsável.' },
+  { t: 'Leia o regulamento antes de comprar qualquer peça', d: 'Ele diz o tamanho, o peso e o que é proibido. É o documento mais importante da competição, e muita equipe perde pontos por não ler.' },
+  { t: 'Escolha o material', d: 'Kit educacional (LEGO) é mais simples e caro. Arduino com sensores e motores é mais barato e ensina mais eletrônica. Dá para testar tudo de graça em simuladores antes de comprar.' },
+  { t: 'Treine numa réplica da arena', d: 'Um ringue de sumô cabe num MDF pintado; uma pista de seguidor, numa cartolina com fita isolante. Teste, anote o que deu errado e ajuste.' },
+  { t: 'Inscreva-se e vá', d: 'Fique de olho nos prazos (a OBR fecha as inscrições da prática no começo do ano letivo). Na primeira competição, o objetivo é aprender, não ganhar.' },
+];
+
+const glossario = [
+  ['Autônomo', 'Robô que decide sozinho, sem ninguém controlar durante a prova. O contrário é o robô controlado por rádio (RC).'],
+  ['Arduino', 'Placa programável barata, muito usada em robôs de competição. Programa-se em C++.'],
+  ['Sensor de refletância', 'Sensor virado para o chão que diferencia claro e escuro. É o "olho" do seguidor de linha.'],
+  ['Sensor de distância', 'Mede a que distância está um objeto, com infravermelho, ultrassom ou laser. No sumô, serve para achar o adversário.'],
+  ['Ponte H', 'Circuito que permite ao Arduino controlar a velocidade e o sentido de um motor.'],
+  ['PWM', 'Jeito de "fingir" uma tensão intermediária ligando e desligando muito rápido. É como se controla a força do motor (o analogWrite, de 0 a 255).'],
+  ['Dohyō', 'O ringue redondo do sumô: preto, com uma borda branca.'],
+  ['Regulamento', 'O documento com as regras da competição. Cada categoria tem o seu.'],
+  ['Chassi', 'A estrutura do robô, onde vão motores, placas e bateria.'],
+  ['LiPo', 'Tipo de bateria leve e potente, comum em robôs. Exige cuidado ao carregar.'],
+];
+---
+<Base>
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div>
+        <p class="kicker">{'{ projeto de extensão · UFABC }'}</p>
+        <h1>Robôs que competem.<br /><span>Comece pelo seu.</span></h1>
+        <p class="lead">
+          Um guia simples sobre as competições de robótica do Brasil: o que são, como funcionam, quanto custam e
+          como montar a primeira equipe. Para estudantes, professores e curiosos.
+        </p>
+        <div class="actions">
+          <a class="btn" href="#competicoes">Ver as competições</a>
+          <a class="btn ghost" href={`${base}pratique/`}>Praticar com Arduino</a>
+        </div>
+        <dl class="stats">
+          <div><dt>competições</dt><dd>{competicoes.length}</dd></div>
+          <div><dt>modalidades</dt><dd>{modalidades.length}</dd></div>
+          <div><dt>exercícios</dt><dd>{exercicios.length}</dd></div>
+        </dl>
+      </div>
+      <Arena />
+    </div>
+  </section>
+
+  <section class="section" id="o-que-e">
+    <div class="wrap two">
+      <div class="section-head">
+        <p class="kicker">{'{ o que é }'}</p>
+        <h2>Robótica competitiva, em 30 segundos</h2>
+        <p>
+          Equipes montam e programam robôs para cumprir um desafio com regras definidas: empurrar o adversário para fora
+          de um ringue, seguir uma linha no menor tempo, resgatar vítimas num labirinto. Existem competições para quem
+          está no ensino fundamental e para quem está na universidade.
+        </p>
+        <p>
+          O problema é que cada competição tem o seu site e o seu regulamento, quase sempre escritos para quem já
+          compete. Este site junta o básico num lugar só.
+        </p>
+      </div>
+      <ul class="facts">
+        <li><b>Não precisa saber tudo antes.</b> A maioria das equipes aprende eletrônica e programação durante a preparação.</li>
+        <li><b>Nem sempre precisa de robô.</b> A prova teórica da OBR é feita na escola, com papel e caneta.</li>
+        <li><b>Dá para começar de graça.</b> Simuladores online deixam montar circuitos e programar um Arduino sem comprar nada.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="competicoes">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">{'{ competições }'}</p>
+        <h2>As quatro portas de entrada</h2>
+        <p>Cada ficha tem público, modalidades, etapas, como se inscrever e o link oficial.</p>
+      </div>
+      <div class="cards">
+        {competicoes.map((c) => (
+          <a class={`card ${corCard[c.data.cor]}`} href={`${base}competicoes/${c.id}/`}>
+            <span class="path">/competicoes/{c.id}</span>
+            <h3>{c.data.sigla}</h3>
+            <p class="muted" style="font-size:13px">{c.data.nome}</p>
+            <p>{c.data.resumo}</p>
+            <span class="go">Abrir ficha →</span>
+          </a>
+        ))}
+      </div>
+
+      <h3 class="table-title">Qual é para mim?</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Competição</th><th scope="col">Para quem</th><th scope="col">Precisa de robô?</th><th scope="col">Inscrição</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">OBR</th><td>Ensino fundamental, médio e técnico (até 19 anos)</td><td>Não na teórica; sim na prática</td><td><span class="tag easy">gratuita</span></td></tr>
+            <tr><th scope="row">RCX</th><td>Qualquer pessoa; maioria universitária</td><td>Sim</td><td><span class="tag">paga, por robô</span></td></tr>
+            <tr><th scope="row">RoboCup</th><td>Universitários (Major) e ensino básico (Junior)</td><td>Sim, ou só software na simulação</td><td><span class="tag">paga, por equipe</span></td></tr>
+            <tr><th scope="row">FIRST</th><td>Cerca de 9 a 18 anos</td><td>Sim (LEGO ou kit próprio)</td><td><span class="tag">paga, por equipe</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">Valores e datas mudam a cada edição. Confira sempre no site oficial de cada competição.</p>
+    </div>
+  </section>
+
+  <section class="section" id="modalidades">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">{'{ modalidades }'}</p>
+        <h2>Que tipo de desafio existe</h2>
+        <p>A mesma modalidade aparece em mais de uma competição, com regras um pouco diferentes.</p>
+      </div>
+      <div class="cards mods">
+        {modalidades.map((m) => (
+          <article class="card mod">
+            <Modalidade tipo={m.tipo} />
+            <div class="mod-body">
+              <span class="path">{m.onde}</span>
+              <h3>{m.nome}</h3>
+              <p>{m.texto}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="aprende">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">{'{ o que se aprende }'}</p>
+        <h2>Muito além de montar um robô</h2>
+      </div>
+      <div class="learn">
+        <div class="card">
+          <span class="path">técnicas</span>
+          <ul>
+            <li>Programação (C++, Python, blocos)</li>
+            <li>Eletrônica: sensores, motores, baterias</li>
+            <li>Mecânica e desenho de peças</li>
+            <li>Matemática e física na prática</li>
+          </ul>
+        </div>
+        <div class="card blue">
+          <span class="path">pessoais</span>
+          <ul>
+            <li>Trabalho em equipe e divisão de tarefas</li>
+            <li>Resolver problemas sob pressão</li>
+            <li>Lidar com erro: testar, falhar, ajustar</li>
+            <li>Apresentar o próprio trabalho</li>
+          </ul>
+        </div>
+        <blockquote class="evidence">
+          <p class="big">2 a 3×</p>
+          <p>
+            Num estudo que acompanhou mais de 1.200 estudantes por cinco anos, quem participou dos programas da FIRST
+            teve de duas a três vezes mais chance de aumentar o interesse e o conhecimento em ciência e tecnologia do
+            que um grupo de comparação.
+          </p>
+          <cite>Melchior et al., Brandeis University, 2019</cite>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="primeiros-passos">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">{'{ primeiros passos }'}</p>
+        <h2>Da ideia à primeira competição</h2>
+      </div>
+      <ol class="steps">
+        {passos.map((p, i) => (
+          <li>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <div><h3>{p.t}</h3><p>{p.d}</p></div>
+          </li>
+        ))}
+      </ol>
+
+      <details class="glossary" open>
+        <summary><span class="kicker" style="margin:0">{'{ glossário }'}</span> Palavras que você vai ouvir</summary>
+        <dl>
+          {glossario.map(([t, d]) => (<div><dt>{t}</dt><dd>{d}</dd></div>))}
+        </dl>
+      </details>
+    </div>
+  </section>
+
+  <section class="section" id="pratique">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">{'{ pratique }'}</p>
+        <h2>Problemas de verdade, em formato de maratona</h2>
+        <p>
+          Cada exercício é um pedaço real do código de um robô de competição, com entrada, saída e exemplos.
+          Resolva no simulador, sem comprar nada.
+        </p>
+      </div>
+      <div class="cards">
+        {exercicios.map((e) => (
+          <a class="card" href={`${base}pratique/${e.id}/`}>
+            <span class="path">/pratique/{e.id}</span>
+            <h3>{e.data.letra} · {e.data.titulo}</h3>
+            <p>{e.data.resumo}</p>
+            <div class="tags"><span class={`tag ${e.data.dificuldade === 'Iniciante' ? 'easy' : 'mid'}`}>{e.data.dificuldade}</span><span class="tag">{e.data.modalidade}</span></div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="professores">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">{'{ para professores }'}</p>
+        <h2>Levando a robótica para a escola</h2>
+        <p>Não é preciso ter laboratório nem experiência em robótica para começar.</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <span class="path">passo 1 · sem custo</span>
+          <h3>Comece pela OBR teórica</h3>
+          <p>A inscrição é gratuita e a prova é aplicada na própria escola. É o jeito mais fácil de medir o interesse da turma.</p>
+        </div>
+        <div class="card blue">
+          <span class="path">passo 2 · no computador</span>
+          <h3>Use simuladores</h3>
+          <p>O <a href="https://wokwi.com/">Wokwi</a> e o <a href="https://www.tinkercad.com/circuits">Tinkercad Circuits</a> simulam Arduino, LEDs, sensores e motores no navegador, de graça.</p>
+        </div>
+        <div class="card grass">
+          <span class="path">passo 3 · em sala</span>
+          <h3>Use os exercícios deste site</h3>
+          <p>Os problemas da seção Pratique têm exemplos com resposta: o aluno confere sozinho se acertou. Do A ao D, a dificuldade sobe aos poucos.</p>
+        </div>
+        <div class="card red">
+          <span class="path">passo 4 · clube</span>
+          <h3>Monte um clube de robótica</h3>
+          <p>Um encontro por semana basta: um mês no simulador, depois um robô simples de sumô ou seguidor de linha para a turma toda.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="avaliacao">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">{'{ avaliação }'}</p>
+        <h2>O que você achou?</h2>
+        <p>
+          Este site é um projeto de extensão da UFABC, e sua opinião ajuda a melhorar. São 2 minutos, e as respostas
+          são anônimas.
+        </p>
+      </div>
+      {FORM_URL ? (
+        <div class="form">
+          <iframe src={`${FORM_URL}?embedded=true`} title="Questionário de avaliação do site" loading="lazy">Carregando…</iframe>
+          <p class="small"><a href={FORM_URL}>Abrir o questionário numa nova aba ↗</a></p>
+        </div>
+      ) : (
+        <p class="note"><strong>Questionário em breve.</strong> Enquanto isso, mande sugestões pelo GitHub do projeto.</p>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding: 56px 0 72px; overflow: hidden; }
+  .hero-in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 48px; align-items: center; }
+  .hero h1 span { color: var(--accent-soft); }
+  .stats { display: flex; gap: 32px; margin: 36px 0 0; flex-wrap: wrap; }
+  .stats div { border-left: 3px solid var(--accent); padding-left: 12px; }
+  .stats dt { font: 500 12px var(--f-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+  .stats dd { margin: 0; font: 800 34px var(--f-display); color: var(--ink); line-height: 1.1; }
+  @media (max-width: 860px) { .hero-in { grid-template-columns: 1fr; } .hero { padding-top: 32px; } }
+
+  .two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; gap: 0; } }
+  .facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .facts li { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 16px 18px; font-size: 16px; }
+  .facts b { color: var(--ink); }
+
+  .table-title { margin-top: 48px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+  .table-wrap table { min-width: 640px; font-size: 15px; }
+  .table-wrap tbody th { font: 700 16px var(--f-display); color: var(--ink); text-transform: none; letter-spacing: 0; }
+  .table-wrap tr:last-child > * { border-bottom: 0; }
+  .small { font-size: 14px; margin-top: 10px; }
+
+  .mods { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .card.mod { padding: 0; border-top: 1px solid var(--line); }
+  .mod-body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 6px; }
+
+  .learn { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 16px; }
+  .learn ul { margin: 4px 0 0; padding-left: 1.1em; }
+  .learn li { margin: 4px 0; }
+  .evidence { margin: 0; background: var(--sunk); border: 1px solid var(--line); border-left: 4px solid var(--accent-soft); padding: 22px; }
+  .evidence .big { font: 800 48px var(--f-display); color: var(--accent-soft); margin: 0 0 6px; line-height: 1; }
+  .evidence p { font-size: 15px; }
+  .evidence cite { font: 500 12px var(--f-mono); color: var(--ink-3); font-style: normal; }
+  @media (max-width: 860px) { .learn { grid-template-columns: 1fr; } }
+
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0; border: 1px solid var(--line); }
+  .steps li { display: flex; gap: 16px; padding: 22px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); background: var(--surface); }
+  .steps .n { font: 800 28px var(--f-display); color: var(--accent); line-height: 1; min-width: 40px; }
+  .steps h3 { font-size: 18px; margin-bottom: 6px; }
+  .steps p { margin: 0; font-size: 15px; }
+
+  .glossary { margin-top: 32px; border: 1px solid var(--line); background: var(--sunk); }
+  .glossary summary { cursor: pointer; padding: 16px 20px; font-weight: 700; color: var(--ink); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; min-height: 44px; }
+  .glossary dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); border-top: 1px solid var(--line); }
+  .glossary dl > div { padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  .glossary dt { font: 600 14px var(--f-mono); color: var(--accent-soft); }
+  .glossary dd { margin: 4px 0 0; font-size: 15px; }
+
+  .form iframe { width: 100%; height: 1500px; border: 1px solid var(--line); background: #fff; }
+  @media (max-width: 600px) { .form iframe { height: 1900px; } }
+</style>

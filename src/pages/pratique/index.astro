@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const base = import.meta.env.BASE_URL;
+const exercicios = (await getCollection('exercicios')).sort((a, b) => a.data.letra.localeCompare(b.data.letra));
+---
+<Base title="Pratique" description="Problemas de Arduino no formato de maratona, tirados de robôs de competição reais.">
+  <div class="wrap">
+    <p class="crumbs"><a href={base}>início</a> / pratique</p>
+    <header class="head">
+      <p class="kicker">{'{ pratique · arduino }'}</p>
+      <h1>Problemas de robô, formato maratona</h1>
+      <p class="lead">
+        Cada problema é um pedaço do código de um robô de competição. Leia o enunciado, escreva o programa no
+        simulador e confira com os exemplos. Tente 15 minutos sozinho antes de pedir ajuda.
+      </p>
+    </header>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">#</th><th scope="col">Problema</th><th scope="col">Dificuldade</th><th scope="col">Conceitos</th><th scope="col">Modalidade</th></tr>
+        </thead>
+        <tbody>
+          {exercicios.map((e) => (
+            <tr>
+              <td class="letra">{e.data.letra}</td>
+              <td><a href={`${base}pratique/${e.id}/`}>{e.data.titulo}</a><br /><span class="muted resumo">{e.data.resumo}</span></td>
+              <td><span class={`tag ${e.data.dificuldade === 'Iniciante' ? 'easy' : 'mid'}`}>{e.data.dificuldade}</span></td>
+              <td><div class="tags">{e.data.conceitos.map((c) => <span class="tag">{c}</span>)}</div></td>
+              <td class="muted">{e.data.modalidade}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <section class="how">
+      <h2>Como resolver</h2>
+      <ol>
+        <li>Abra um projeto novo de Arduino Uno no <a href="https://wokwi.com/projects/new/arduino-uno">Wokwi</a> (grátis, roda no navegador, não precisa instalar nada).</li>
+        <li>Cole o código inicial que aparece em cada problema e escreva a sua solução no lugar indicado.</li>
+        <li>Rode a simulação e digite a entrada no <b>monitor serial</b>, uma linha por vez.</li>
+        <li>Compare a saída com o exemplo. Depois, invente casos difíceis: o que acontece no limite?</li>
+      </ol>
+      <p class="note">
+        <strong>Formato de maratona.</strong> A entrada e a saída são texto puro pela porta serial, igual nas maratonas de
+        programação. Isso permite, no futuro, corrigir as soluções automaticamente.
+      </p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .head { margin-bottom: 32px; }
+  .head h1 { font-size: clamp(34px, 5vw, 52px); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+  table { min-width: 760px; }
+  .letra { font: 800 26px var(--f-display); color: var(--accent-soft); width: 56px; }
+  td a { font-weight: 700; font-size: 18px; color: var(--ink); }
+  .resumo { font-size: 14px; }
+  tr:last-child > * { border-bottom: 0; }
+  .how { max-width: 760px; margin: 56px 0 72px; }
+  .how li { margin: 6px 0; }
+</style>
