@@ -1,5 +1,5 @@
 ---
-import { cotaSvg } from '../scripts/cotas';
+import { cotaSvg, desenharChamada } from '../scripts/cotas';
 // Desenho técnico cotado (modo "desenho") e vista isométrica do gabarito (modo "gabarito")
 // das peças dos problemas de mecânica. Todas as medidas em mm.
 interface Props { peca: 'lamina' | 'suporte' | 'cubo'; modo: 'desenho' | 'gabarito' }
@@ -13,8 +13,13 @@ const num = (n: number) => String(n).replace('.', ',');
 const cotaH = (x1: number, x2: number, y: number, yRef: number, txt: string) => cotaSvg({ tipo: "h", a: x1, b: x2, p: y, ref: yRef, txt });
 const cotaV = (y1: number, y2: number, x: number, xRef: number, txt: string) => cotaSvg({ tipo: "v", a: y1, b: y2, p: x, ref: xRef, txt });
 // nota de uma ou mais linhas (separadas por "|"), arrastável como um bloco só
-const nota = (x: number, y: number, txt: string, anchor = 'start') =>
-  `<text class="nota" x="${x}" y="${y}" text-anchor="${anchor}">${txt.split('|').map((l, i) => `<tspan x="${x}" dy="${i ? 5 : 0}">${l}</tspan>`).join('')}</text>`;
+let nCh = 0;
+// alvo: [cx, cy, r] do furo para onde a linha de chamada aponta
+const nota = (x: number, y: number, txt: string, anchor = 'start', alvo?: [number, number, number]) => {
+  const id = alvo ? `${peca}-ch-${++nCh}` : '';
+  const ch = alvo ? `<g class="chamada" id="${id}" data-a="${[x, y, ...alvo].map(f).join(' ')}">${desenharChamada(x, y, ...alvo)}</g>` : '';
+  return ch + `<text class="nota"${alvo ? ` data-ch="${id}"` : ''} x="${x}" y="${y}" text-anchor="${anchor}">${txt.split('|').map((l, i) => `<tspan x="${x}" dy="${i ? 5 : 0}">${l}</tspan>`).join('')}</text>`;
+};
 const titulo = (x: number, y: number, txt: string) => `<text class="vista" x="${x}" y="${y}">${txt}</text>`;
 const circ = (cx: number, cy: number, r: number, cls = 'aresta') => `<circle class="${cls}" cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}"/>`;
 const eixo = (x1: number, y1: number, x2: number, y2: number) => `<path class="eixo" d="M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}"/>`;
@@ -47,7 +52,7 @@ if (peca === 'lamina' && modo === 'desenho') {
   svg += cotaH(X, X + 18, Y + 38, Y + 30, '18');
   svg += cotaH(X + 18, X + 78, Y + 38, Y + 30, '60');
   svg += cotaV(Y, Y + 10, X - 7, X, '10');
-  svg += nota(X + 20, Y + 7, '2× Ø3,2 passante');
+  svg += nota(X + 27, Y + 4.5, '2× Ø3,2 passante', 'start', [X + 18, Y + 10, 1.6]);
   svg += nota(X + 98, Y + 27.5, 'frente', 'start');
   const SX = 22, SY = 80, k = 2; // perfil (vista lateral) em 2:1, frente à esquerda
   svg += titulo(SX, SY - 14, 'VISTA LATERAL · ESCALA 2:1');
@@ -79,7 +84,7 @@ if (peca === 'suporte' && modo === 'desenho') {
   svg += cotaH(X + 15 * k, X + 30 * k, Y - 5, Y, '15');
   svg += cotaH(X + 30 * k, X + 45 * k, Y - 5, Y, '15');
   svg += cotaV(Y + 7.5 * k, Y + 12 * k, X + 60 * k + 6, X + 60 * k, '4,5');
-  svg += nota(X + 60 * k + 6, Y + 3, '3× Ø3 passante');
+  svg += nota(X + 37 * k, Y + 12 * k + 8, '3× Ø3 passante', 'start', [X + 45 * k, Y + 7.5 * k, 1.5 * k]);
   const FY = 52; // vista de frente: parede de pé, base embaixo
   svg += titulo(X, FY - 6, 'VISTA DE FRENTE');
   svg += `<rect class="aresta" x="${X}" y="${FY}" width="${60 * k}" height="${15 * k}"/>`;
@@ -88,7 +93,7 @@ if (peca === 'suporte' && modo === 'desenho') {
   svg += cotaH(X, X + 60 * k, FY + 15 * k + 8, FY + 15 * k, '60');
   svg += cotaH(X, X + 5 * k, FY + 15 * k + 16, FY + 15 * k, '5');
   svg += cotaV(FY + 6 * k, FY + 15 * k, X - 6, X, '9');
-  svg += nota(X + 12, FY + 7, '2× Ø3,2 passante');
+  svg += nota(X + 16, FY + 4, '2× Ø3,2 passante', 'start', [X + 5 * k, FY + 6 * k, 1.6 * k]);
   const SX = 118, SY = FY; // vista lateral: perfil em L, frente à esquerda
   svg += titulo(SX - 6, FY - 6, 'LATERAL');
   const L = (y: number, z: number) => `${f(SX + y * k)} ${f(SY + (15 - z) * k)}`;
@@ -129,7 +134,7 @@ if (peca === 'cubo' && modo === 'desenho') {
   svg += `<path class="aresta" d="M${dPts(cx, cy, k).map((p) => p.map(f).join(' ')).join('L')}Z"/>`;
   svg += cruz(cx, cy, 12 * k);
   svg += cotaH(cx - 12 * k, cx + 12 * k, cy - 12 * k - 8, cy - 12 * k, 'Ø24');
-  svg += nota(cx + 8.5 * k + 5, cy - 8.5 * k - 2, '4× Ø2,2 passante|em círculo de Ø17');
+  svg += nota(cx + 8.5 * k + 5, cy - 8.5 * k - 2, '4× Ø2,2 passante|em círculo de Ø17', 'start', [cx + 8.5 * k, cy, 1.1 * k]);
   svg += nota(cx - 12 * k, cy + 12 * k + 9, 'corpo Ø10 · furo em D: Ø3,|lado plano a 2,5 da borda oposta');
   const SX = 150, base = 100; // vista lateral, em corte nada: arestas ocultas tracejadas
   svg += titulo(SX - 36, 10, 'VISTA LATERAL');
@@ -175,7 +180,7 @@ if (peca === 'cubo' && modo === 'gabarito') {
 </figure>
 
 <script>
-  import { desenharCota, type Cota } from '../scripts/cotas';
+  import { desenharCota, desenharChamada, type Cota } from '../scripts/cotas';
 
   for (const fig of document.querySelectorAll<HTMLElement>('.peca.desenho')) {
     const svg = fig.querySelector<SVGSVGElement>('svg')!;
@@ -192,6 +197,13 @@ if (peca === 'cubo' && modo === 'gabarito') {
 
     const cotas = [...svg.querySelectorAll<SVGGElement>('.cota')].map((g) => ({ g, ini: g.dataset.c!, c: JSON.parse(g.dataset.c!) as Cota }));
     const notas = [...svg.querySelectorAll<SVGTextElement>('.nota')];
+    // a linha de chamada acompanha a nota arrastada
+    const chamada = (n: SVGTextElement) => {
+      const g = n.dataset.ch ? svg.querySelector<SVGGElement>(`#${n.dataset.ch}`) : null;
+      if (!g) return;
+      const [x, y, ax, ay, r] = g.dataset.a!.split(' ').map(Number);
+      g.innerHTML = desenharChamada(x + Number(n.dataset.dx ?? 0), y + Number(n.dataset.dy ?? 0), ax, ay, r);
+    };
 
     type Arrasto =
       | { tipo: 'cota'; item: (typeof cotas)[number] }
@@ -225,6 +237,7 @@ if (peca === 'cubo' && modo === 'gabarito') {
         const dx = arrasto.dx + p.x - arrasto.x0, dy = arrasto.dy + p.y - arrasto.y0;
         arrasto.el.dataset.dx = String(dx); arrasto.el.dataset.dy = String(dy);
         arrasto.el.setAttribute('transform', `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
+        chamada(arrasto.el);
         return;
       }
       const { c, g } = arrasto.item;
@@ -258,7 +271,7 @@ if (peca === 'cubo' && modo === 'gabarito') {
     fig.querySelector('[data-restaurar]')?.addEventListener('click', () => {
       vb = [...orig]; aplicarVB();
       for (const it of cotas) { it.c = JSON.parse(it.ini); it.g.innerHTML = desenharCota(it.c); }
-      for (const n of notas) { n.removeAttribute('transform'); delete n.dataset.dx; delete n.dataset.dy; }
+      for (const n of notas) { n.removeAttribute('transform'); delete n.dataset.dx; delete n.dataset.dy; chamada(n); }
       for (const b of fig.querySelectorAll<HTMLButtonElement>('[data-camada]')) { b.setAttribute('aria-pressed', 'true'); fig.classList.remove(`sem-${b.dataset.camada}`); }
     });
   }
@@ -276,6 +289,9 @@ if (peca === 'cubo' && modo === 'gabarito') {
   .peca :global(.cota .seta) { fill: #8ec49f; stroke: none; }
   .peca :global(text) { font-family: var(--f-mono); font-size: 3.4px; fill: #8ec49f; }
   .peca :global(.nota) { fill: #c7d9cd; font-size: 3px; }
+  .peca :global(.chamada path) { fill: none; stroke: #c7d9cd; stroke-width: .22; pointer-events: none; }
+  .peca :global(.chamada .seta) { fill: #c7d9cd; stroke: none; }
+  .sem-cota :global(.chamada) { display: none; }
   .peca :global(.vista) { fill: #9fb5a7; font-size: 3px; letter-spacing: .08em; }
   .peca :global(.f-topo) { fill: #8ec49f; stroke: #062406; stroke-width: .3; }
   .peca :global(.f-frente) { fill: #009541; stroke: #062406; stroke-width: .3; }

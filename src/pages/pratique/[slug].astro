@@ -101,7 +101,12 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
           <a href={wokwi} target="_blank" rel="noopener">Abrir em tela cheia no Wokwi ↗</a>
         </div>
         <div class="sim-movel" hidden>
-          <p><b>No celular, o simulador fica melhor em tela cheia.</b> O Wokwi abre com abas separadas para o código e o circuito.{tipo === 'eletronica' ? ' Para ligar os fios com folga, um computador ajuda.' : ''}</p>
+          <p><b>No celular, o simulador fica melhor em tela cheia.</b>{tipo === 'eletronica' ? ' Para ligar os fios com folga, um computador ajuda.' : ''}</p>
+          <ul class="passos">
+            <li>O Wokwi abre na aba <b>Simulation</b>, com o circuito pequeno: afaste dois dedos na tela para dar zoom.</li>
+            <li>O código fica na aba <b>Code</b>, ao lado.</li>
+            <li>O monitor serial aparece embaixo do circuito quando a simulação roda (▶).</li>
+          </ul>
           <div class="actions">
             <a class="btn" href={wokwi} target="_blank" rel="noopener">Abrir o simulador ↗</a>
             <button class="btn ghost" type="button" data-mostrar>Mostrar aqui mesmo assim</button>
@@ -210,6 +215,8 @@ const volumeTxt = e.data.volume?.toLocaleString('pt-BR', { minimumFractionDigits
   @media (max-width: 760px) { .sim-head a { display: none; } }
   .sim-movel { border: 1px solid var(--line); background: var(--surface); padding: 18px 16px; }
   .sim-movel p { margin: 0; }
+  .passos { margin: 10px 0 0; padding-left: 1.2em; font-size: 15px; }
+  .passos li { margin: 4px 0; }
   .sim-movel .actions { margin-top: 16px; }
   .small { font-size: 14px; margin-top: 10px; }
 </style>
