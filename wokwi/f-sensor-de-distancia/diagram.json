@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "author": "Robótica Competitiva",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "sonar",
+      "top": -150,
+      "left": 20,
+      "attrs": {
+        "distance": "60"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": -90,
+      "left": 230,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "lataca",
+      "top": -180,
+      "left": 235,
+      "attrs": {
+        "color": "red",
+        "label": "ATACA"
+      }
+    }
+  ],
+  "connections": [],
+  "serialMonitor": {
+    "display": "always",
+    "newline": "lf"
+  },
+  "dependencies": {}
+}
